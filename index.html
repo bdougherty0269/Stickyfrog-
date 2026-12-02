@@ -78,7 +78,25 @@ function mountFrogographyTest(){
  show(response.ok&&data?.verified===true?'PASS — Firebase login verified by Frogography.':'FAIL — HTTP '+response.status+'; login not verified.',true);
  }catch{show('Connection test failed at '+stage+'. Check network or function configuration.',true);}};
 }
-const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();if(keep)window.scrollTo(0,y);}};
+
+function mountFrogStorageTest(){
+ const parent=document.getElementById('frogAuthTest');if(!parent||document.getElementById('frogStorageTest'))return;
+ const panel=document.createElement('section');panel.id='frogStorageTest';panel.style.marginTop='20px';
+ const h=document.createElement('h2');h.textContent='📸 Frogography storage readiness';
+ const label=document.createElement('label');label.textContent='Supabase publishable key (or legacy anon key)';
+ const key=document.createElement('input');key.className='field';key.placeholder='sb_publishable_…';key.autocomplete='off';label.append(key);
+ const b=document.createElement('button');b.type='button';b.textContent='Test database and storage';
+ const out=document.createElement('p');out.setAttribute('role','status');out.style.whiteSpace='pre-wrap';out.textContent='Read-only test. No photos will be created or deleted.';
+ panel.append(h,label,b,out);parent.after(panel);
+ b.onclick=async()=>{if(!authorized())return;const k=key.value.trim();if(!k){out.textContent='Enter the public project key first.';return;}if(!k.startsWith('sb_publishable_')){try{const p=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(p.role!=='anon')throw Error();}catch{out.textContent='Use only the publishable or legacy anon key, never a secret key.';return;}}
+ b.disabled=true;const user=auth.currentUser;const lines=[];const show=()=>{const el=document.querySelector('#frogStorageTest [role=status]');if(authorized()&&auth.currentUser===user&&el)el.textContent=lines.join('\n');};
+ try{const token=await user.getIdToken();if(!authorized()||auth.currentUser!==user)return;const payload=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));lines.push('Firebase role claim: '+(payload.role==='authenticated'?'authenticated':'missing or different'));show();
+ const base='https://jwatfevnzgxovkxdeyvk.supabase.co';
+ for(const [name,path,method,body] of [['Database (signed in)','/rest/v1/frogography_photos?select=id&limit=1','GET'],['Storage (signed in)','/storage/v1/object/list/frogography','POST',{prefix:user.uid+'/',limit:1}],['Public gallery metadata','/rest/v1/frogography_photos?select=id&approved=eq.true&limit=1','GET']]){try{const headers={apikey:k,'Content-Type':'application/json'};if(!name.startsWith('Public'))headers.Authorization='Bearer '+token;else if(!k.startsWith('sb_publishable_'))headers.Authorization='Bearer '+k;const r=await fetch(base+path,{method,headers,body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});lines.push(name+': '+(r.ok?'PASS':'FAIL')+' (HTTP '+r.status+')');}catch{lines.push(name+': connection failed');}show();}
+ lines.push('Read-only checks complete. Upload and moderation permissions still need testing.');show();}catch{lines.push('Could not complete test.');show();}finally{b.disabled=false;}};
+}
+
+const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}};
 
 
 window.sfLogout=async()=>{try{await signOut(auth)}catch{alert('Sign out failed. Please retry.')}};
