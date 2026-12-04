@@ -162,7 +162,7 @@ async function fwSetConsent(enabled){
    if(!enabled)tx.delete(doc(db,'frogWatchFans',user.uid));
   });
   if(epoch!==fwEpoch)return;
-  fwEnabled=enabled;fwLoaded=true;fwMessage=enabled?'Named activity sharing is on.':'Sharing is off. Your Frog Watch activity record was deleted.';
+  fwConsentKnown=true;fwEnabled=enabled;fwLoaded=true;fwMessage=enabled?'Named activity sharing is on.':'Sharing is off. Your Frog Watch activity record was deleted.';
  }catch{if(epoch===fwEpoch)fwMessage='Preference was not saved. Check your connection and try again.';}
  finally{if(epoch===fwEpoch){fwBusy=false;fwPaint();if(enabled&&fwEnabled)fwSend();}}
 }
@@ -199,14 +199,43 @@ async function fwRead(force=false){
 }
 function fwSync(){
  const uid=auth.currentUser?.uid||null;
- if(uid!==fwUid){fwUid=uid;fwEpoch++;fwEnabled=false;fwLoaded=false;fwBusy=false;fwRows=[];fwError='';fwReadAt=0;fwMessage='';
-  if(uid){const epoch=fwEpoch;getDocFromServer(doc(db,'frogWatchConsent',uid)).then(s=>{if(epoch!==fwEpoch)return;fwEnabled=s.data()?.enabled===true;fwLoaded=true;fwPaint();fwSend();}).catch(()=>{if(epoch!==fwEpoch)return;fwLoaded=true;fwMessage='Could not load your sharing preference. You can retry saving it below.';fwPaint();});}
+ if(uid!==fwUid){fwCloseWelcome();fwConsentKnown=false;fwWelcomeDismissed=false;fwUid=uid;fwEpoch++;fwEnabled=false;fwLoaded=false;fwBusy=false;fwRows=[];fwError='';fwReadAt=0;fwMessage='';
+  if(uid){const epoch=fwEpoch;getDocFromServer(doc(db,'frogWatchConsent',uid)).then(s=>{if(epoch!==fwEpoch)return;fwConsentKnown=s.exists();fwEnabled=s.data()?.enabled===true;fwLoaded=true;fwPaint();fwMaybeWelcome();fwSend();}).catch(()=>{if(epoch!==fwEpoch)return;fwLoaded=true;fwMessage='Could not load your sharing preference. You can retry saving it below.';fwPaint();});}
  }
- fwPaint();fwDashboard();fwRead();
+ fwPaint();fwDashboard();fwRead();fwMaybeWelcome();
 }
 window.addEventListener('hashchange',()=>{fwSync();fwSend();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){fwSync();fwSend();}});
 setInterval(()=>{fwSync();fwSend();},60000);
+
+// A saved yes/no choice is never replaced by another welcome prompt.
+let fwConsentKnown=false,fwWelcomeDismissed=false;
+function fwCloseWelcome(){document.getElementById('fwWelcome')?.remove();}
+function fwMaybeWelcome(){
+ if(!auth.currentUser||!fwEligible()){fwCloseWelcome();return;}
+ if(!fwLoaded||fwConsentKnown||fwWelcomeDismissed||document.hidden||document.getElementById('fwWelcome'))return;
+ if(document.querySelector('dialog[open]'))return;
+ const epoch=fwEpoch,user=auth.currentUser;
+ const dialog=document.createElement('dialog');dialog.id='fwWelcome';dialog.setAttribute('aria-labelledby','fwWelcomeTitle');dialog.style.width='min(440px,90vw)';dialog.style.padding='22px';
+ const title=document.createElement('h2');title.id='fwWelcomeTitle';title.textContent='🐸 Share your activity with Stickyfrog?';
+ const detail=document.createElement('p');detail.textContent='Help us learn which parts of the app fans use. If you allow it, only the Stickyfrog owner can see your display name, visit count, last active time and current public section.';
+ const privacy=document.createElement('p');privacy.textContent='Your private chats, email and location are not included. This is optional: either choice lets you keep using the app. You can change it under Account → Activity sharing. Turning sharing off deletes your named activity record.';
+ const message=document.createElement('p');message.setAttribute('role','status');
+ const yes=document.createElement('button');yes.type='button';yes.textContent='Allow';
+ const no=document.createElement('button');no.type='button';no.textContent='No thanks';
+ async function choose(enabled){
+  if(fwBusy||epoch!==fwEpoch||auth.currentUser!==user)return;
+  yes.disabled=no.disabled=true;message.textContent='Saving your choice…';
+  await fwSetConsent(enabled);
+  if(epoch!==fwEpoch||auth.currentUser!==user){dialog.remove();return;}
+  if(fwConsentKnown){fwWelcomeDismissed=true;dialog.close();dialog.remove();}
+  else{message.textContent='Your choice could not be saved. Please try again, or press Back to continue without sharing.';yes.disabled=no.disabled=false;}
+ }
+ yes.onclick=()=>choose(true);no.onclick=()=>choose(false);
+ dialog.addEventListener('cancel',()=>{fwWelcomeDismissed=true;});
+ dialog.addEventListener('close',()=>dialog.remove());
+ dialog.append(title,detail,privacy,yes,no,message);document.body.append(dialog);dialog.showModal();no.focus();
+}
 
 const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();mountFrogography();fwSync();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}};
 
