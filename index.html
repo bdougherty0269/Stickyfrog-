@@ -158,9 +158,14 @@ const fwEligible=()=>auth.currentUser&&['owner','band','vip','free'].includes(st
 function fwSessionKey(uid){return 'sf-fw-session:'+uid;}
 function fwSession(uid){try{return Number(sessionStorage.getItem(fwSessionKey(uid)))||0;}catch{return 0;}}
 function fwRemember(uid){try{sessionStorage.setItem(fwSessionKey(uid),String(Date.now()));}catch{}}
+let fwLastPage=null,fwPending=[];
 async function fwSend(){
  const user=auth.currentUser,epoch=fwEpoch,section=fwSection();
- if(!user||!fwLoaded||!fwEnabled||!fwEligible()||!fwSections.has(section)||document.hidden||fwBusy||fwSending)return;
+ if(!user||!fwLoaded||!fwEnabled||!fwEligible()||document.hidden||fwBusy)return;
+ if(section!==fwLastPage){fwLastPage=section;if(fwSections.has(section))fwPending.push(section);}
+ if(fwSending||(!fwSections.has(section)&&!fwPending.length))return;
+ const page=fwPending[0],reported=page||section;
+ if(!fwSections.has(reported))return;
  fwSending=true;
  try{
   const newVisit=Date.now()-fwSession(user.uid)>30*60*1000;
@@ -169,9 +174,10 @@ async function fwSend(){
    const c=await tx.get(consent),f=await tx.get(fan);
    if(epoch!==fwEpoch||auth.currentUser!==user||!fwEnabled||!c.data()?.enabled)return;
    const old=f.data(),visits=old?old.visits+(newVisit?1:0):1;
-   tx.set(fan,{displayName:memberName.slice(0,80)||'Frog fan',lastSeen:serverTimestamp(),section,visits});
+   const pageViews={...(old?.pageViews||{})};if(page)pageViews[page]=(pageViews[page]||0)+1;
+   tx.set(fan,{displayName:memberName.slice(0,80)||'Frog fan',lastSeen:serverTimestamp(),section:reported,visits,pageViews});
   });
-  if(epoch===fwEpoch&&fwEnabled)fwRemember(user.uid);
+  if(epoch===fwEpoch&&fwEnabled){if(page)fwPending.shift();fwRemember(user.uid);}
  }catch{if(epoch===fwEpoch){fwMessage='Activity could not sync. Check connection or ask the owner to check Frog Watch rules.';fwPaint();}}
  finally{fwSending=false;}
 }
@@ -185,7 +191,7 @@ async function fwSetConsent(enabled){
    if(!enabled)tx.delete(doc(db,'frogWatchFans',user.uid));
   });
   if(epoch!==fwEpoch)return;
-  fwConsentKnown=true;fwEnabled=enabled;fwLoaded=true;fwMessage=enabled?'Named activity sharing is on.':'Sharing is off. Your Frog Watch activity record was deleted.';
+  fwConsentKnown=true;fwLastPage=null;fwPending=[];fwEnabled=enabled;fwLoaded=true;fwMessage=enabled?'Named activity sharing is on.':'Sharing is off. Your Frog Watch activity record was deleted.';
  }catch{if(epoch===fwEpoch)fwMessage='Preference was not saved. Check your connection and try again.';}
  finally{if(epoch===fwEpoch){fwBusy=false;fwPaint();if(enabled&&fwEnabled)fwSend();}}
 }
@@ -194,7 +200,7 @@ function fwPaint(){
  if(!auth.currentUser||!['membership','login','free'].includes(fwSection())){panel?.remove();return;}
  if(!panel){panel=document.createElement('section');panel.id='fwConsent';panel.className='panel';document.getElementById('main').append(panel);}
  panel.replaceChildren();const h=document.createElement('h2');h.textContent='🐸 Activity sharing';
- const p=document.createElement('p');p.textContent='Optional: let the Stickyfrog owner see your display name, visit count, recent activity time and current public section. Updates run about once a minute while the app is visible. Private chats and account details are not recorded. Turning this off deletes your named activity record.';
+ const p=document.createElement('p');p.textContent='Optional: let the Stickyfrog owner see your display name, visit count, recent activity time, current public section and cumulative public page openings. Updates run about once a minute while the app is visible. Private chats and account details are not recorded. Turning this off deletes your named activity record.';
  const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=fwEnabled;input.disabled=!fwLoaded||fwBusy||!fwEligible();input.onchange=()=>fwSetConsent(input.checked);label.append(input,document.createTextNode(' Share my named activity with the owner'));
  const status=document.createElement('p');status.setAttribute('role','status');status.textContent=fwMessage||(!fwLoaded?'Loading preference…':'Off unless you choose to enable it.');panel.append(h,p,label,status);
 }
@@ -208,7 +214,7 @@ function fwDashboard(){
  if(fwError){const e=document.createElement('p');e.setAttribute('role','status');e.textContent=fwError;root.append(e);return;}
  if(!fwReadAt){const p=document.createElement('p');p.textContent='Loading participating fans…';root.append(p);return;}
  const now=Date.now(),active=fwRows.filter(r=>now-r.lastSeen<120000),today=new Date().toLocaleDateString('en-US',{timeZone:'America/New_York'}),seenToday=fwRows.filter(r=>new Date(r.lastSeen).toLocaleDateString('en-US',{timeZone:'America/New_York'})===today);
- const metrics=document.createElement('div');metrics.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0';for(const [label,value] of [['Active opted-in fans',active.length],['Opted-in fans today',seenToday.length],['Fan records shown',fwRows.length],['Returning opted-in fans',fwRows.filter(r=>r.visits>1).length],['Recorded opted-in visits',fwRows.reduce((n,r)=>n+r.visits,0)]]){const tile=document.createElement('div');tile.className='graffiti-post';tile.style.margin='0';const count=document.createElement('strong');count.style.cssText='font-size:1.7rem;color:#aaff43';count.textContent=String(value);const caption=document.createElement('p');caption.textContent=label;tile.append(count,caption);metrics.append(tile);}root.append(metrics);const sections=document.createElement('section');sections.style.cssText='background:#101710;border:1px solid #39522e;border-radius:12px;padding:16px;margin:14px 0;color:#b5ff65';const heading=document.createElement('h3');heading.textContent='APP PAGE ACTIVITY';sections.append(heading);const note=document.createElement('p');note.textContent='Last reported section per opted-in fan, not total page views. Tap a bar for details.';sections.append(note);const counts=new Map();for(const row of fwRows){if(row.section)counts.set(row.section,(counts.get(row.section)||0)+1);}const names={home:'Home',shows:'Upcoming shows',music:'Music',band:'Band biographies',bare:'Bare Bones',wall:'Bathroom Wall',frogography:'Frogography',hole:'Frog Hole',news:'News',membership:'Membership',shop:'Merchandise'};const max=Math.max(1,...counts.values());for(const key of [...fwSections].sort((a,b)=>(counts.get(b)||0)-(counts.get(a)||0))){const n=counts.get(key)||0;const details=document.createElement('details');details.style.margin='12px 0';const summary=document.createElement('summary');summary.style.cssText='cursor:pointer;color:#eaffdf';summary.textContent=(names[key]||key)+' — '+n+' fan(s)';const track=document.createElement('div');track.style.cssText='height:12px;background:#283329;border-radius:6px;overflow:hidden;margin-top:6px';const fill=document.createElement('div');fill.style.cssText='height:100%;background:linear-gradient(90deg,#39832d,#aaff43);width:'+(100*n/max)+'%';track.append(fill);summary.append(track);const detail=document.createElement('p');detail.textContent='Recently active here: '+active.filter(r=>r.section===key).length+' • Share of displayed fan records: '+(fwRows.length?Math.round(100*n/fwRows.length):0)+'%';details.append(summary,detail);sections.append(details);}root.append(sections);
+ const metrics=document.createElement('div');metrics.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0';for(const [label,value] of [['Active opted-in fans',active.length],['Opted-in fans today',seenToday.length],['Fan records shown',fwRows.length],['Returning opted-in fans',fwRows.filter(r=>r.visits>1).length],['Recorded opted-in visits',fwRows.reduce((n,r)=>n+r.visits,0)]]){const tile=document.createElement('div');tile.className='graffiti-post';tile.style.margin='0';const count=document.createElement('strong');count.style.cssText='font-size:1.7rem;color:#aaff43';count.textContent=String(value);const caption=document.createElement('p');caption.textContent=label;tile.append(count,caption);metrics.append(tile);}root.append(metrics);const sections=document.createElement('section');sections.style.cssText='background:#101710;border:1px solid #39522e;border-radius:12px;padding:16px;margin:14px 0;color:#b5ff65';const heading=document.createElement('h3');heading.textContent='APP PAGE ACTIVITY';sections.append(heading);const note=document.createElement('p');note.textContent='Cumulative page openings for displayed opted-in fans since this upgrade. Automatic activity updates are excluded. Tap a bar for details.';sections.append(note);const counts=new Map();for(const row of fwRows){for(const key of fwSections)counts.set(key,(counts.get(key)||0)+(row.pageViews[key]||0));}const totalViews=[...counts.values()].reduce((a,b)=>a+b,0);const names={home:'Home',shows:'Upcoming shows',music:'Music',band:'Band biographies',bare:'Bare Bones',wall:'Bathroom Wall',frogography:'Frogography',hole:'Frog Hole',news:'News',membership:'Membership',shop:'Merchandise'};const max=Math.max(1,...counts.values());for(const key of [...fwSections].sort((a,b)=>(counts.get(b)||0)-(counts.get(a)||0))){const n=counts.get(key)||0;const details=document.createElement('details');details.style.margin='12px 0';const summary=document.createElement('summary');summary.style.cssText='cursor:pointer;color:#eaffdf';summary.textContent=(names[key]||key)+' — '+n+' page view(s)';const track=document.createElement('div');track.style.cssText='height:12px;background:#283329;border-radius:6px;overflow:hidden;margin-top:6px';const fill=document.createElement('div');fill.style.cssText='height:100%;background:linear-gradient(90deg,#39832d,#aaff43);width:'+(100*n/max)+'%';track.append(fill);summary.append(track);const detail=document.createElement('p');detail.textContent='Recently active here: '+active.filter(r=>r.section===key).length+' • Share of recorded page views: '+(totalViews?Math.round(100*n/totalViews):0)+'%';details.append(summary,detail);sections.append(details);}root.append(sections);
  const stamp=document.createElement('small');stamp.textContent='Last refreshed: '+new Date(fwReadAt).toLocaleTimeString()+'. Visit counts start when sharing is enabled; a new visit follows 30 minutes without a successful activity report in this tab.';root.append(stamp);
  if(!fwRows.length){const p=document.createElement('p');p.textContent='No participating fans yet. Signed-in fans can opt in under Account → Sign in.';root.append(p);}
  for(const row of fwRows){const card=document.createElement('article');card.className='graffiti-post';const name=document.createElement('strong');name.textContent=row.displayName;const detail=document.createElement('p');detail.textContent=(now-row.lastSeen<120000?'🟢 Active recently':'⚪ Last seen')+' • '+new Date(row.lastSeen).toLocaleString()+' • '+row.visits+' visit(s) • '+row.section;card.append(name,detail);root.append(card);}
@@ -216,13 +222,13 @@ function fwDashboard(){
 async function fwRead(force=false){
  if(!authorized()||fwSection()!=='admin'||document.hidden||fwReading||(!force&&Date.now()-fwReadAt<55000))return;
  const user=auth.currentUser,epoch=fwEpoch;fwReading=true;fwDashboard();
- try{const snap=await getDocsFromServer(query(collection(db,'frogWatchFans'),orderBy('lastSeen','desc'),limit(200)));if(epoch!==fwEpoch||auth.currentUser!==user||!authorized())return;fwRows=snap.docs.map(d=>{const x=d.data();return {displayName:String(x.displayName||'Frog fan'),section:String(x.section||''),visits:Number(x.visits)||0,lastSeen:x.lastSeen?.toMillis?.()||0};});fwError='';fwReadAt=Date.now();}
+ try{const snap=await getDocsFromServer(query(collection(db,'frogWatchFans'),orderBy('lastSeen','desc'),limit(200)));if(epoch!==fwEpoch||auth.currentUser!==user||!authorized())return;fwRows=snap.docs.map(d=>{const x=d.data();return {displayName:String(x.displayName||'Frog fan'),section:String(x.section||''),visits:Number(x.visits)||0,pageViews:x.pageViews||{},lastSeen:x.lastSeen?.toMillis?.()||0};});fwError='';fwReadAt=Date.now();}
  catch{if(epoch===fwEpoch)fwError='Frog Watch could not load. Check connection and publish the matching Firebase rules.';}
  finally{fwReading=false;fwDashboard();}
 }
 function fwSync(){
  const uid=auth.currentUser?.uid||null;
- if(uid!==fwUid){fwCloseWelcome();fwConsentKnown=false;fwWelcomeDismissed=false;fwUid=uid;fwEpoch++;fwEnabled=false;fwLoaded=false;fwBusy=false;fwRows=[];fwError='';fwReadAt=0;fwMessage='';
+ if(uid!==fwUid){fwLastPage=null;fwPending=[];fwCloseWelcome();fwConsentKnown=false;fwWelcomeDismissed=false;fwUid=uid;fwEpoch++;fwEnabled=false;fwLoaded=false;fwBusy=false;fwRows=[];fwError='';fwReadAt=0;fwMessage='';
   if(uid){const epoch=fwEpoch;getDocFromServer(doc(db,'frogWatchConsent',uid)).then(s=>{if(epoch!==fwEpoch)return;fwConsentKnown=s.exists();fwEnabled=s.data()?.enabled===true;fwLoaded=true;fwPaint();fwMaybeWelcome();fwSend();}).catch(()=>{if(epoch!==fwEpoch)return;fwLoaded=true;fwMessage='Could not load your sharing preference. You can retry saving it below.';fwPaint();});}
  }
  fwPaint();fwDashboard();fwRead();fwMaybeWelcome();
