@@ -237,7 +237,7 @@ function fwMaybeWelcome(){
  dialog.append(title,detail,privacy,yes,no,message);document.body.append(dialog);dialog.showModal();no.focus();
 }
 
-const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();mountFrogography();fwSync();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}};
+const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();if(authorized()&&location.hash==='#admin'&&!document.getElementById('frogographyRoot')){const form=document.getElementById('sfMemberForm');if(form){const panel=document.createElement('section');panel.className='panel';const heading=document.createElement('h2');heading.textContent='📸 Frogography — Owner Gallery';const root=document.createElement('div');root.id='frogographyRoot';panel.append(heading,root);form.parentElement.insertBefore(panel,form);}}mountFrogography();fwSync();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}};
 
 
 window.sfLogout=async()=>{try{await signOut(auth)}catch{alert('Sign out failed. Please retry.')}};
