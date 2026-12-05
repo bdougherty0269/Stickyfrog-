@@ -266,7 +266,26 @@ function fwMaybeWelcome(){
  dialog.append(title,detail,privacy,yes,no,message);document.body.append(dialog);dialog.showModal();no.focus();
 }
 
-const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();if(authorized()&&location.hash==='#admin'&&!document.getElementById('frogographyRoot')){const form=document.getElementById('sfMemberForm');if(form){const panel=document.createElement('section');panel.className='panel';const heading=document.createElement('h2');heading.textContent='📸 Frogography — Owner Gallery';const root=document.createElement('div');root.id='frogographyRoot';panel.append(heading,root);form.parentElement.insertBefore(panel,form);}}mountFrogography();fwSync();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}};
+
+function mountSuggestions(){
+ if(location.hash && location.hash!=='#home')return;
+ if(document.getElementById('sfSuggestionButton'))return;
+ const heading=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Explore the Frog');
+ if(!heading)return;
+ const button=document.createElement('button');button.id='sfSuggestionButton';button.className='access';button.textContent='💡 Suggestion Box';heading.insertAdjacentElement('afterend',button);
+ button.onclick=()=>{
+ const dialog=document.createElement('dialog');dialog.style.cssText='max-width:min(90vw,480px);background:#101510;color:#eaffdf;border:1px solid #a4ff39;border-radius:12px;padding:20px';
+ dialog.innerHTML='<h2>💡 Suggestion Box</h2><p>Help us improve Stickyfrog! Your suggestion is intended for the owner only.</p><form><label>Category<select class="field" name="category" required><option value="">Choose an idea category</option><option>App features</option><option>Music and song requests</option><option>Shows and events</option><option>Merchandise</option><option>VIP and rewards</option><option>Report a problem</option><option>Other</option></select></label><label>Your suggestion<textarea class="field" name="message" required maxlength="1000" rows="5"></textarea></label><button type="submit">Send suggestion</button><p role="status" aria-live="polite"></p></form><button type="button" data-close>Close</button>';
+ const f=dialog.querySelector('form'),status=dialog.querySelector('[role=status]'),send=f.querySelector('[type=submit]');
+ // Keep submission disabled until private database rules and rate limits are verified.
+ send.disabled=true;status.textContent=auth.currentUser?'Submissions are not enabled yet.':'Sign in to submit once the Suggestion Box opens.';
+ if(!auth.currentUser){const login=document.createElement('button');login.textContent='Sign in';login.onclick=()=>{dialog.close();go('login');};dialog.append(login);}
+ f.onsubmit=e=>e.preventDefault();
+ dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+ };
+}
+
+const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();if(authorized()&&location.hash==='#admin'&&!document.getElementById('frogographyRoot')){const form=document.getElementById('sfMemberForm');if(form){const panel=document.createElement('section');panel.className='panel';const heading=document.createElement('h2');heading.textContent='📸 Frogography — Owner Gallery';const root=document.createElement('div');root.id='frogographyRoot';panel.append(heading,root);form.parentElement.insertBefore(panel,form);}}mountFrogography();fwSync();mountSuggestions();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}};
 
 
 window.sfLogout=async()=>{try{await signOut(auth)}catch{alert('Sign out failed. Please retry.')}};
