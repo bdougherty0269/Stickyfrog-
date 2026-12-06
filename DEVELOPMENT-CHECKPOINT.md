@@ -1,3 +1,17 @@
+# Frog Drop — published and verified December 6, 2026
+
+Frog Drop is live. PR #4 merged as `0001878fc0d5a4e3548e9c663839cd9905973587`: https://github.com/bdougherty0269/Stickyfrog-/pull/4. GitHub Pages deployment `47708378978`, Frog Drop CI `47708379910` and Frog Live CI `47708379847` all completed successfully for that exact commit. The final pre-merge Frog Drop CI `47708304988` also passed.
+
+Independently fetched the published index.html and frog-drop.js: HTTP 200 and exact byte matches with the tested implementation. SHA256: index `21163e3fc7350208097ab7b2c897cd3daac67df43e889380a82ad892cc83f7be`; Frog Drop script `5b6c5e49a41ca8754c7c54014979a8ef4380dd668e3a7f6a8587a2633394a6d8`. Deployed backend core.mjs/index.ts also exactly match the reviewed source. Cloud browser verified Frog Drop — My Rewards renders the private-rewards explanation and signed-out Sign in/Create free account gate; opening the menu and selecting Frog Drop returns to that screen.
+
+Verified live URL: https://bdougherty0269.github.io/Stickyfrog-/?v=0001878#drop. Owner workflow: Owner Control Center → Frog Drop — Manual Rewards. Choose a recipient, save a private draft, then explicitly issue it. Fans only see their own issued rewards; claiming remains separate from Brian marking a reward handed over. Claim lengths support minutes, hours, days, months or an exact deadline. Stage rewards require show check-in and owner confirmation of physical attendance. Admission reward types remain unavailable until inventory is connected.
+
+All automated, database and live fan API checks described below are complete, and the temporary accounts/profiles/rewards were cleaned up. No real fan reward has been issued. Remaining user acceptance check: Brian should refresh his signed-in Android app and verify the owner panel and reward controls. His owner session was not used in the isolated browser; do not claim a live owner draft/issue/handover UI test was performed. Owner actions have handler/DOM/database coverage and exact-owner-identity enforcement.
+
+The public press-kit PDF still returns HTTP 404. Press-kit creation/release remain on hold. No paid services, automatic giveaways, outgoing messages or Firebase rule changes were introduced. The security advisor found only the already-recorded public.rls_auto_enable() warnings, with no Frog Drop finding. This completed-publication checkpoint supersedes pending deployment notes below; do not restart completed backend setup or tests without a new failure.
+
+---
+
 # Frog Drop — live fan privacy and claims verified December 6, 2026
 
 Recovered the intact development branch `frog-drop-dec6` at `2d4e2abc8876c18662d94ef8c944fb1d72129d65`; its GitHub privacy/lifecycle CI run `47707535212` passed. Independently confirmed the existing schema migration and ACTIVE function v1; no duplicate migration or server deployment was needed.
@@ -253,4 +267,3 @@ The previously used isolated browser is signed out. Do not restart diagnosis or 
 ## Earlier verified milestones
 
 Inbox error diagnostics deployed successfully in Pages run `47666386596` at commit `6078cf886359c39fe2dd555b9834e68ffad73923`. Suggestion cooldown rules were published and tested in run `47624243996`; read-only run `47652743283` confirmed the live suggestion fragment matched exactly before this owner repair.
-
