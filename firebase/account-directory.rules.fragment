@@ -1,0 +1,18 @@
+    // Private account identity directory. Access roles remain in /members.
+    match /fanAccounts/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['email', 'emailVerified', 'displayName', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['email', 'emailVerified', 'displayName', 'updatedAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified is bool
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
