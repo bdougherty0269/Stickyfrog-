@@ -40,6 +40,11 @@ jobs:
           end = original.index('    match /{document=**}', start)
           fragment = Path('../suggestion-cooldown.rules.fragment').read_text()
           integrated = original[:start] + fragment + '\n' + original[end:]
+          assert integrated[:start] == original[:start]
+          assert integrated[start + len(fragment) + 1:] == original[end:]
+          assert integrated.count('match /suggestions/') == 1
+          assert integrated.count('match /suggestionCooldowns/') == 1
+          print('Unrelated rules preserved byte-for-byte; suggestion matches unique')
           Path('integrated.rules').write_text(integrated)
           import re
           match = re.search(r'request.auth.uid\s*==\s*"([^"]+)"', integrated)
