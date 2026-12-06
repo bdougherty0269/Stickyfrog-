@@ -1,3 +1,21 @@
+# Frog Drop — backend deployed December 6, 2026
+
+New migration `frog_drop_private_manual_rewards` applied to the existing project. Rolled-back SQL integration checks passed for draft privacy (including cancelled unissued drafts), owner guards, recipient-only/idempotent claims, scheduled and expired windows, manual handover, stage attendance, exact counts/pagination and denied direct client grants. Test data was rolled back.
+
+The new `frog-drop` function v1 is ACTIVE (`3d97d252-6e9a-4977-8cd1-fed7ff951520`), SHA256 `d7f10d94925e73617906fd005350a83cd0a7f411567bf428f392dea3a02c736d`. It verifies Firebase RS256 JWTs itself and checks the exact owner UID plus live owner membership for management. Both reward tables have RLS and service-only grants. All four RPCs are SECURITY INVOKER with service-role-only EXECUTE.
+
+All 41 local handler/DOM groups passed, and inline app scripts parse. Next: remote CI, real signed-in fan API/security checks, then merge/Pages/browser verification. Frontend is not yet published at this checkpoint. No real reward has been issued and no existing app feature or Firebase rule was changed. Press-kit hold remains in force.
+
+---
+
+# Frog Drop — implementation prepared December 6, 2026
+
+Brian approved building manual fan rewards. Prepared on `frog-drop-dec6`: private owner drafts, explicit manual issue, chosen recipient, relative or exact claim windows, recipient-only claims, manual handover/cancellation, private reward-list opt-in, membership and Frog Live fan choices, and stage attendance requirements. Admission reward types are disabled until ticket inventory is connected. No automatic giveaways, emails, spending or rewards are introduced.
+
+All 41 local handler and DOM groups passed, including existing booking, press-kit and Frog Live checks. All inline app scripts parse. Prepared service-only RLS tables and atomic lifecycle RPCs, with row locks and server-clock enforcement. Nothing is published yet at this prepared milestone. Next: apply/verify the new schema, deploy the authenticated function, run live API checks, then merge and verify Pages. Press-kit hold stays in force.
+
+---
+
 # Frog Live — Brian reports working December 6, 2026
 
 Brian reported: "Frog live features seem to be working good." This follows the request to check Owner Control Center → Frog Live — Shows & Check-ins in his signed-in Android app. Record this as user acceptance of the current Frog Live features and close the remaining owner-app acceptance check. No screenshots or individual action results accompanied this message; do not infer that every publish, cancel, delete, pagination or check-in branch was independently demonstrated.
