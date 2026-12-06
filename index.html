@@ -26,7 +26,7 @@ const frog=`<img class="heroart" src="data:image/webp;base64,UklGRgrXAwBXRUJQVlA
 try {
 const {initializeApp}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
 const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
-const {getFirestore,runTransaction,doc,getDocFromServer,collection,getDocsFromServer,setDoc,addDoc,deleteDoc,serverTimestamp,query,orderBy,limit,onSnapshot}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+const {getFirestore,runTransaction,doc,getDocFromServer,collection,getDocsFromServer,setDoc,addDoc,deleteDoc,serverTimestamp,query,orderBy,limit,onSnapshot,writeBatch,updateDoc}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
 const app=initializeApp({apiKey:"AIzaSyDjvMN8gd2G8Sd1Byi2QI8zbDhytOvEh6U",authDomain:"stickyfrog-official.firebaseapp.com",projectId:"stickyfrog-official",storageBucket:"stickyfrog-official.firebasestorage.app",messagingSenderId:"982422879323",appId:"1:982422879323:web:4ef0ed77966cf30010d37e"});
 const auth=getAuth(app),db=getFirestore(app);let state='loading',generation=0,stopMember=null;
 const ownerId='2V2DxbSincUBocSmgZHndQIHXd82';
@@ -266,7 +266,53 @@ function fwMaybeWelcome(){
  dialog.append(title,detail,privacy,yes,no,message);document.body.append(dialog);dialog.showModal();no.focus();
 }
 
-const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();if(authorized()&&location.hash==='#admin'&&!document.getElementById('frogographyRoot')){const form=document.getElementById('sfMemberForm');if(form){const panel=document.createElement('section');panel.className='panel';const heading=document.createElement('h2');heading.textContent='📸 Frogography — Owner Gallery';const root=document.createElement('div');root.id='frogographyRoot';panel.append(heading,root);form.parentElement.insertBefore(panel,form);}}mountFrogography();fwSync();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}};
+function mountSuggestions(){
+ if(location.hash && location.hash!=='#home')return;
+ if(document.getElementById('sfSuggestionButton'))return;
+ const heading=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Explore the Frog');
+ if(!heading)return;
+ const button=document.createElement('button');button.id='sfSuggestionButton';button.className='access';button.textContent='💡 Suggestion Box';heading.insertAdjacentElement('afterend',button);
+ button.onclick=()=>{
+ const dialog=document.createElement('dialog');dialog.style.cssText='max-width:min(90vw,480px);background:#101510;color:#eaffdf;border:1px solid #a4ff39;border-radius:12px;padding:20px';
+ dialog.innerHTML='<h2>💡 Suggestion Box</h2><p>Help us improve Stickyfrog! Your suggestion is intended for the owner only.</p><form><label>Category<select class="field" name="category" required><option value="">Choose an idea category</option><option>App features</option><option>Music and song requests</option><option>Shows and events</option><option>Merchandise</option><option>VIP and rewards</option><option>Report a problem</option><option>Other</option></select></label><label>Your suggestion<textarea class="field" name="message" required maxlength="1000" rows="5"></textarea></label><button type="submit">Send suggestion</button><p role="status" aria-live="polite"></p></form><button type="button" data-close>Close</button>';
+ const f=dialog.querySelector('form'),status=dialog.querySelector('[role=status]'),send=f.querySelector('[type=submit]');
+ // Firestore enforces private submissions and cooldown.
+ send.disabled=!auth.currentUser;status.textContent=auth.currentUser?'':'Sign in to submit a suggestion.';
+ if(!auth.currentUser){const login=document.createElement('button');login.textContent='Sign in';login.onclick=()=>{dialog.close();go('login');};dialog.append(login);}
+ f.onsubmit=async e=>{
+ e.preventDefault();
+ if(send.disabled||!auth.currentUser)return;
+ const user=auth.currentUser,category=f.elements.category.value,message=f.elements.message.value.trim();
+ if(!category||!message||message.length>1000)return;
+ send.disabled=true;status.textContent='Sending suggestion…';
+ try{
+ const ref=doc(collection(db,'suggestions'));
+ const batch=writeBatch(db);
+ batch.set(ref,{uid:user.uid,category,message,createdAt:serverTimestamp(),status:'new'});
+ batch.set(doc(db,'suggestionCooldowns',user.uid),{lastSubmittedAt:serverTimestamp(),suggestionId:ref.id});
+ await batch.commit();
+ f.reset();status.textContent='Suggestion received. Thank you!';
+ }catch(err){status.textContent=err.code==='permission-denied'?'Submission not permitted. Wait at least 60 seconds before retrying.':'Unable to send suggestion. Please try again.';}
+ finally{send.disabled=!auth.currentUser;}
+ };
+ dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+ };
+}
+
+function mountSuggestionInbox(){
+ if(!authorized()||location.hash!=='#admin'||document.getElementById('sfSuggestionInbox'))return;
+ const form=document.getElementById('sfMemberForm');if(!form)return;
+ const panel=document.createElement('section');panel.id='sfSuggestionInbox';panel.className='panel';
+ panel.innerHTML='<h2>💡 Private Suggestion Inbox</h2><p>Owner only.</p><label>Category<select class="field"><option value="">All categories</option><option>App features</option><option>Music and song requests</option><option>Shows and events</option><option>Merchandise</option><option>VIP and rewards</option><option>Report a problem</option><option>Other</option></select></label><button type="button" class="access">Refresh suggestions</button><p role="status" aria-live="polite"></p><div></div>';
+ const filter=panel.querySelector('select'),refresh=panel.querySelector('button'),status=panel.querySelector('[role=status]'),list=panel.querySelector('div');
+ let records=[],busy=false;
+ const active=()=>authorized()&&location.hash==='#admin'&&panel.isConnected;
+ function draw(){list.replaceChildren();if(!active())return;const shown=records.filter(x=>!filter.value||x.data.category===filter.value);status.textContent=shown.length+' suggestions shown (latest 100).';for(const item of shown){const card=document.createElement('article');card.className='panel';const d=item.data;for(const value of [d.category,d.message,'Status: '+(d.status||'new'),d.createdAt?.toDate?.().toLocaleString()||'']){const p=document.createElement('p');p.textContent=String(value||'');card.append(p);}for(const action of ['reviewed','saved','delete']){const b=document.createElement('button');b.type='button';b.textContent=action==='delete'?'Delete':action==='saved'?'Save idea':'Mark reviewed';b.onclick=async()=>{if(!active()||busy)return;if(action==='delete'&&!confirm('Permanently delete this suggestion?'))return;busy=true;b.disabled=true;try{const ref=doc(db,'suggestions',item.id);if(action==='delete')await deleteDoc(ref);else await updateDoc(ref,{status:action});}catch(e){if(active())status.textContent='Unable to update suggestion. Check database permissions.';busy=false;b.disabled=false;return;}busy=false;await load();};card.append(b);}list.append(card);}}
+ async function load(){if(!active()||busy)return;busy=true;refresh.disabled=true;list.replaceChildren();records=[];status.textContent='Loading private suggestions…';try{const snap=await getDocsFromServer(query(collection(db,'suggestions'),orderBy('createdAt','desc'),limit(100)));if(!active())return;records=snap.docs.map(x=>({id:x.id,data:x.data()}));draw();}catch(e){if(active())status.textContent='Inbox unavailable. Please retry.';}finally{busy=false;refresh.disabled=false;}}
+ filter.onchange=()=>{if(!busy&&records.length)draw();};refresh.onclick=load;form.parentElement.insertBefore(panel,form);status.textContent='Select Refresh suggestions to view your inbox.';
+}
+
+const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountWall();mountPit();if(authorized()&&location.hash==='#admin'&&!document.getElementById('frogographyRoot')){const form=document.getElementById('sfMemberForm');if(form){const panel=document.createElement('section');panel.className='panel';const heading=document.createElement('h2');heading.textContent='📸 Frogography — Owner Gallery';const root=document.createElement('div');root.id='frogographyRoot';panel.append(heading,root);form.parentElement.insertBefore(panel,form);}}mountFrogography();fwSync();mountSuggestions();mountSuggestionInbox();if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}};
 
 
 window.sfLogout=async()=>{try{await signOut(auth)}catch{alert('Sign out failed. Please retry.')}};
