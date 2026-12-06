@@ -1,3 +1,13 @@
+# Frog Live — Brian reports working December 6, 2026
+
+Brian reported: "Frog live features seem to be working good." This follows the request to check Owner Control Center → Frog Live — Shows & Check-ins in his signed-in Android app. Record this as user acceptance of the current Frog Live features and close the remaining owner-app acceptance check. No screenshots or individual action results accompanied this message; do not infer that every publish, cancel, delete, pagination or check-in branch was independently demonstrated.
+
+Frog Live is published and accepted as working, supported by Brian's report and the existing deployment, live public-page, API, database, handler and DOM evidence below. No repair blocker is open. Do not restart routine testing or Firebase setup without a reported failure.
+
+Checkpoint-only update: no application code, database records or security settings changed. No new feature has been selected in this exchange. Preserve the current app, voluntary private check-ins and manual rewards. Press-kit creation and release remain on hold pending song samples, updated photos and Brian resuming that work.
+
+---
+
 # Frog Live — publication verified December 6, 2026
 
 This is the latest checkpoint and supersedes the earlier pending-publication notes below. On recovery, main already contained the Frog Live implementation; the earlier conversational recap that it was unimplemented was stale. No application behavior was changed during this verification.
