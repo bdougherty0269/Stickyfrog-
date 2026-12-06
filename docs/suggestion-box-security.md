@@ -3,7 +3,12 @@
 Do not enable submissions or merge the feature until the published Firestore rules and emulator tests pass. Preserve all existing rules. The following is a proposed fragment inside the existing /databases/{database}/documents match; it assumes the existing isOwner() helper is verified. Check for overlapping permissive matches, since Firestore allows access if any matching rule allows it.
 
 ```firestore
-match /suggestions/{id} {
+// Insert inside match /databases/{database}/documents.
+// Replace existing suggestions match; preserve all unrelated rules.
+match /suggestions/{suggestionId} {
+  function cooldownPath() {
+    return /databases/$(database)/documents/suggestionCooldowns/$(request.auth.uid);
+  }
   allow read, delete: if isOwner();
   allow update: if isOwner()
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
@@ -18,28 +23,45 @@ match /suggestions/{id} {
     && request.resource.data.message.size() <= 1000
     && request.resource.data.createdAt == request.time
     && request.resource.data.status == 'new'
-    && getAfter(/databases/$(database)/documents/suggestionLimits/$(request.auth.uid)).data.lastAt == request.time
-    && getAfter(/databases/$(database)/documents/suggestionLimits/$(request.auth.uid)).data.suggestionId == id;
+    && getAfter(cooldownPath()).data.lastSubmittedAt == request.time
+    && getAfter(cooldownPath()).data.suggestionId == suggestionId
+    && (!exists(cooldownPath()) ||
+      get(cooldownPath()).data.lastSubmittedAt + duration.value(60,'s') <= request.time);
 }
-match /suggestionLimits/{uid} {
-  function validLimit() {
+match /suggestionCooldowns/{uid} {
+  function validCooldown() {
+    let d = request.resource.data;
+    let p = /databases/$(database)/documents/suggestions/$(d.suggestionId);
     return request.auth != null && request.auth.uid == uid
-      && request.resource.data.keys().hasAll(['lastAt','suggestionId'])
-      && request.resource.data.keys().hasOnly(['lastAt','suggestionId'])
-      && request.resource.data.lastAt == request.time
-      && request.resource.data.suggestionId is string
-      && request.resource.data.suggestionId.matches('^[A-Za-z0-9]{20}$')
-      && !exists(/databases/$(database)/documents/suggestions/$(request.resource.data.suggestionId))
-      && getAfter(/databases/$(database)/documents/suggestions/$(request.resource.data.suggestionId)).data.uid == uid
-      && getAfter(/databases/$(database)/documents/suggestions/$(request.resource.data.suggestionId)).data.createdAt == request.time;
+      && d.keys().hasAll(['lastSubmittedAt','suggestionId'])
+      && d.keys().hasOnly(['lastSubmittedAt','suggestionId'])
+      && d.lastSubmittedAt == request.time
+      && d.suggestionId is string
+      && d.suggestionId.matches('^[A-Za-z0-9]{20}
+      && !exists(p)
+      && getAfter(p).data.uid == uid
+      && getAfter(p).data.createdAt == request.time;
   }
-  allow create: if validLimit();
-  allow update: if validLimit() && request.time >= resource.data.lastAt + duration.value(60,'s');
-  allow read, delete: if false;
+  allow get: if request.auth != null && request.auth.uid == uid;
+  allow list, delete: if false;
+  allow create: if validCooldown();
+  allow update: if validCooldown()
+    && resource.data.lastSubmittedAt + duration.value(60,'s') <= request.time;
+}
+)
+      && !exists(p)
+      && getAfter(p).data.uid == uid
+      && getAfter(p).data.createdAt == request.time;
+  }
+  allow get: if request.auth != null && request.auth.uid == uid;
+  allow list, delete: if false;
+  allow create: if validCooldown();
+  allow update: if validCooldown()
+    && resource.data.lastSubmittedAt + duration.value(60,'s') <= request.time;
 }
 ```
 
-Client contract: use a Firestore writeBatch with a new auto-ID suggestion and a set on suggestionLimits/{uid}, both timestamps set with serverTimestamp(). No client read of the limiter is necessary. Trim message before submission. Keep submit disabled during the request. Report permission failures without claiming success. Use updateDoc for owner status updates rather than an upsert.
+Client contract (implemented behind disabled submission gate): use a Firestore writeBatch with a new auto-ID suggestion and a set on suggestionCooldowns/{uid}, both timestamps set with serverTimestamp(). No client read of the limiter is necessary. Trim message before submission. Keep submit disabled during the request. Report permission failures without claiming success. Use updateDoc for owner status updates rather than an upsert.
 
 Required tests: anonymous create denied; valid signed-in atomic submission succeeds; standalone create and limiter write denied; two suggestions in one batch denied; repeat within 60 seconds denied; repeat after cooldown allowed; forged UID, status, timestamp, category, extra fields and oversized message denied; fan read/list/update/delete denied including own submissions; owner list/status update/delete allowed; existing app regression tests. Per-account cooldown is not comprehensive bot protection; multiple accounts can evade it. Consider Firebase App Check separately if needed.
 
