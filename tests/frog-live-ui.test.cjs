@@ -5,14 +5,14 @@ const id='9f38690b-35ef-4f84-8a43-dba933021763';
 const event={id,title:'App test show',venue:'Test venue',location:'Tamaqua',starts_at:'2027-06-12T23:00:00Z',opens_at:'2027-06-12T21:00:00Z',closes_at:'2027-06-13T07:00:00Z',accepting_checkins:true,checkin_enabled:true,status:'published',checkin_count:0};
 async function settle(){for(let i=0;i<20;i++)await new Promise(setImmediate);}
 function setup(route,serve){
- const dom=new JSDOM('<main><div id="sfLiveRoot"></div><form id="sfMemberForm"></form></main>',{url:'https://bdougherty0269.github.io/Stickyfrog-/#'+route,runScripts:'outside-only'}),w=dom.window,calls=[];
+ const dom=new JSDOM('<main><div id="sfLiveRoot">Loading shows…</div><form id="sfMemberForm"></form></main>',{url:'https://bdougherty0269.github.io/Stickyfrog-/#'+route,runScripts:'outside-only'}),w=dom.window,calls=[];
  w.HTMLElement.prototype.scrollIntoView=()=>{};w.confirm=()=>true;w.AbortSignal.timeout=AbortSignal.timeout;w.go=k=>{w.location.hash=k;};
  w.fetch=async(url,options)=>{const body=JSON.parse(options.body);calls.push(body);return new Response(JSON.stringify(await serve(body)),{status:200});};
  w.eval(source);return {w,calls,dom};
 }
 test('signed-out visitors see sign-in, no check-in form and no private fetch',async()=>{
  const h=setup('live',async()=>({events:[event]}));h.w.sfFrogLive.mountPublic({getUser:()=>null,getToken:async()=>{throw Error('unexpected token request');}});await settle();
- assert.match(h.w.document.body.textContent,/Sign in to check in/);assert.equal(h.w.document.querySelectorAll('.sfLiveCheckin').length,0);assert.deepEqual(h.calls.map(b=>b.action),['events']);h.dom.window.close();
+ assert.match(h.w.document.body.textContent,/Sign in to check in/);assert(!h.w.document.getElementById('sfLiveRoot').textContent.includes('Loading shows…'));assert.equal(h.w.document.querySelectorAll('.sfLiveCheckin').length,0);assert.deepEqual(h.calls.map(b=>b.action),['events']);h.dom.window.close();
 });
 test('a signed-in fan can check in, sees receipt and can undo without duplicate forms',async()=>{
  let checked=false;

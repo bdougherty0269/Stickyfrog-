@@ -18,7 +18,7 @@ function mountPublic({getUser,getToken}){
  if(returnRoute&&user&&['#login','#register'].includes(location.hash)){const route=returnRoute;returnRoute=null;go(route);return;}
  if(!['#live','#shows'].includes(location.hash)||document.getElementById('sfLivePublic'))return;
  const host=document.getElementById('sfLiveRoot');if(!host)return;
- const root=node('section');root.id='sfLivePublic';host.append(root);
+ const root=node('section');root.id='sfLivePublic';host.replaceChildren(root);
  root.append(node('p','Check in when you arrive at a show. Your name and check-in are shared privately with Stickyfrog’s owner. Times are shown in your device’s time zone.'));
  if(!user){const controls=node('div',undefined,'sfBookingControls');for(const [label,route] of [['Sign in to check in','login'],['Create free account','register']])controls.append(button(label,()=>{returnRoute=location.hash.slice(1);go(route);}));root.append(controls);}
  const refresh=button('Refresh shows',load),status=node('p'),list=node('div');status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.append(refresh,status,list);

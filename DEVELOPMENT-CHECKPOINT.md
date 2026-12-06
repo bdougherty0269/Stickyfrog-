@@ -1,4 +1,14 @@
-# Frog Live development checkpoint — December 6, 2026
+# Frog Live deployment checkpoint — December 6, 2026
+
+Verified recovery in this session: branch `frog-live-dec6` at `cd91efc91688953ae9d28fb97b866c60f06e63eb`; matching remote CI run `47680349707` succeeded. The earlier migration was already applied as `20261206173839_frog_live_private_checkins`; no existing events or check-ins were present. Both tables have RLS, no anon/authenticated grants, and service-role CRUD. All four RPCs are security invoker, callable only by service_role.
+
+All 27 local handler/DOM tests passed again. Corrected a persistent "Loading shows…" placeholder and added coverage. Applied a follow-up migration that evaluates the server clock after obtaining the event lock so waiting requests cannot reuse an old check-in window. Rolled-back SQL integration checks passed for private drafts, publish/enable, duplicate-safe check-ins, consent, exact 101 attendance count, 100+1 pagination, owner count, close/end-time/cancel blocking and cascade deletion. No synthetic rows remain from these checks.
+
+Deployed `frog-live` Edge Function v1 (`0462181f-64a8-4b0c-9b25-6eff5394a451`), active. It validates Firebase RS256 tokens itself, rejects anonymous providers, and requires the exact owner UID plus a live owner membership read for private controls. Function SHA256: `6aff8b88811796c95b3ab9cf297ee7c74641408ed89f3cfb5fadd89157ace975`.
+
+Still pending: live fan HTTP/browser checks, publication to main/Pages, published-byte verification. Owner live UI is not yet verified. No paid services or automatic rewards introduced; press kit stays on hold.
+
+## Earlier prepared milestone
 
 Brian authorized building signed-in show check-ins with an owner-only count and fan list. Rewards remain manually chosen and fulfilled. Press-kit creation and release remain on hold pending song samples, updated photos and Brian resuming that work.
 
