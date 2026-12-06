@@ -14,8 +14,12 @@
 
 Added a guarded workflow that retrieves current production rules, requires the verified baseline hash, backs up the entire ruleset, and prepares exactly one character of change to align the rules owner with the application owner. It reproduces the original inbox denial using the actual application UID, then tests owner query and moderation, rejected fan/anonymous/misspelled-owner access, fan and owner atomic submissions, cooldown enforcement, and existing Bathroom Wall, members, Frog Watch, and Frog Pit permissions. Publication occurs only after all checks pass and after confirming production has not changed during testing.
 
+## Security test result
+
+Run `47669018521`, job `146143533554`, reproduced the original owner inbox denial and passed the full candidate test suite, using the exact app owner UID without substitution. Fan and owner submissions, cooldown, validation, owner moderation, private inbox access, and existing wall/member/Frog Watch/Frog Pit checks passed. Production baseline verification and backup succeeded. Publication stopped before changing the live release because the source comparison incorrectly depended on JSON property order. The comparator now compares each source file's exact name and content, including file count; the full guarded workflow will rerun.
+
 ## Pending verification
 
-The new owner repair workflow has not run at this checkpoint. Do not claim the correction is published until its publication step succeeds. After publication, record its run, verify the stored rules match the tested candidate, and ask Brian to refresh the inbox and test a suggestion from his signed-in app. The owner mismatch explains an owner read denial; the previously reported submission failure still requires an authenticated live retest.
+Do not claim the correction is published until its publication step succeeds. After publication, record its run, verify the stored rules match the tested candidate, and ask Brian to refresh the inbox and test a suggestion from his signed-in app. The owner mismatch explains an owner read denial; the previously reported submission failure still requires an authenticated live retest.
 
 No app UI changes, paid services, or production data edits are part of this repair. Existing Frogography work is preserved.

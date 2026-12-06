@@ -57,7 +57,11 @@ if (process.argv[2] === 'prepare') {
   check(current.rulesetName === previous.rulesetName, 'Production changed during testing');
   const created = await api(`${root}/rulesets`, {method: 'POST', body: JSON.stringify(candidate)});
   const stored = await api(`https://firebaserules.googleapis.com/v1/${created.name}`);
-  check(JSON.stringify(stored.source.files) === JSON.stringify(candidate.source.files), 'Created rules differ from the tested candidate');
+  const storedFiles = stored.source.files;
+  const candidateFiles = candidate.source.files;
+  check(storedFiles.length === candidateFiles.length && storedFiles.every((file, index) =>
+    file.name === candidateFiles[index].name && file.content === candidateFiles[index].content
+  ), 'Created rules differ from the tested candidate');
   const latest = await api(`${root}/releases/cloud.firestore`);
   check(latest.rulesetName === previous.rulesetName, 'Production changed before publication');
   await api(`${root}/releases/cloud.firestore`, {method: 'PATCH', body: JSON.stringify({release: {name: `projects/${project}/releases/cloud.firestore`, rulesetName: created.name}, updateMask: 'rulesetName'})});
