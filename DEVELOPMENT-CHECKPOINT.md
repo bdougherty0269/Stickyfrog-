@@ -1,6 +1,12 @@
-# Stickyfrog recovery checkpoint — December 6, 2026, 11:00 AM EST
+# Stickyfrog recovery checkpoint — December 6, 2026, 11:02 AM EST
 
-## Latest completed milestone — live inbox verified
+## Latest completed milestone — Suggestion Box submission and owner management verified
+
+At 11:02 AM EST, Brian supplied an Android screenshot showing All categories selected, `3 suggestions shown (latest 100)`, and the new Other-category suggestion `Test 1`, status `new`, created December 6, 2026, 10:59:46 AM. This confirms a fresh post-repair submission persisted and reached the authenticated owner's private inbox. The other two suggestion contents are not visible; do not infer their categories or treat the count as duplicate submissions.
+
+Completed live checks: existing inbox retrieval, Mark reviewed, Save idea, confirmed Delete, fresh submission reaching the inbox, and the cooldown warning on an immediate second attempt. Automated full-rules tests also verify fan and owner atomic submissions, cooldown enforcement, validation, and denied unauthorized inbox access. No further routine tests are required to close this repair. A separate fan-account live run was not performed; fan permissions were verified in the emulator.
+
+## Initial live inbox verification
 
 Brian supplied an Android screenshot at 10:52 AM EST showing the signed-in private Suggestion Inbox successfully loading a stored suggestion. Category filter: Other. Result: `1 suggestions shown (latest 100)`. Suggestion message: `Test`; status: `new`; stored timestamp: December 6, 2026, 10:14:26 AM. Mark reviewed, Save idea, and Delete controls are visible. This verifies authenticated live owner inbox access and retrieval of a persisted suggestion after the owner ID correction. The timestamp shows this test suggestion had already been saved before the permission repair; it is not evidence of a new submission after the repair.
 
@@ -44,11 +50,11 @@ This mismatch caused the production rules to reject the intended owner's private
 
 No application UI, Frogography code, production data, or suggestion privacy/cooldown rules changed. No paid services added.
 
-## Remaining live verification
+## Completion status
 
-Owner inbox loading, Mark reviewed, Save idea, and Delete are all verified live from Brian's Android screenshots. The disposable Test record was removed. The earlier live submission is evidenced by the persisted Test record, originally created at 10:14:26 AM. The immediate second submission attempt now displays a live cooldown warning (49 seconds remaining, observed at 11:00 AM EST). Next: Brian closes the suggestion form, opens the private inbox, and refreshes to confirm the first new test suggestion appears. The first new submission's success message and resulting inbox record have not yet been observed. The atomic submission contract and cooldown also passed automated emulator tests.
+The Suggestion Box repair is complete. Brian's Android screenshots verify a new post-repair suggestion reaching the owner inbox plus review, save, delete, and cooldown feedback. The underlying security and atomic write behavior passed emulator tests against the exact corrected production rules. Owner identity remains restricted to the intended application UID. All seven submission categories remain implemented. No UI, Frogography, or unrelated application code changes were needed for this repair, and no paid services were added.
 
-The isolated test browser remains signed out. Use Brian's signed-in Android app for the live checks. The atomic submission contract and cooldown passed against the full corrected rules in the emulator for both fan and actual app owner identities.
+The previously used isolated browser is signed out. Do not restart diagnosis or request Firebase access again without a new failure. Keep existing suggestion records unless Brian requests removal. Preserve all earlier rule backup and workflow evidence recorded below.
 
 ## Earlier verified milestones
 
