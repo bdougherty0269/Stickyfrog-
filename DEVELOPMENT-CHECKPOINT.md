@@ -2,6 +2,10 @@
 
 Brian requests that Book the Band stay open without an account, while press kit requests require sign-in and are fulfilled only at his discretion. The kit itself remains on hold pending collaborative development and explicit release approval.
 
+## Brian deferred press-kit creation — December 6, 2026
+
+Brian said: "We can hold off on that for now, I want to have song samples and updated pictures and stuff." Do not start drafting or release the kit now. Wait for Brian to provide or choose song samples, updated photographs and other material, and to resume the creative work. The signed-in request button and private owner inbox stay available. Requests do not grant download access or trigger delivery. The choice of one combined Stickyfrog/Bare Bones kit versus separate kits remains undecided.
+
 ## Current published behavior
 
 - Home, menu and booking page link to Request a Press Kit. Signed-out visitors see Sign in and Create free account; the request form requires an authenticated account.
