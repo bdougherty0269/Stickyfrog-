@@ -1,4 +1,4 @@
-/* Frog Live: voluntary show check-ins. Names are visible only to the owner. */
+/* Frog Live: voluntary show check-ins. Names are visible only to Stickyfrog. */
 (()=>{
 'use strict';
 const endpoint='https://jwatfevnzgxovkxdeyvk.supabase.co/functions/v1/frog-live';
@@ -19,7 +19,7 @@ function mountPublic({getUser,getToken}){
  if(!['#live','#shows'].includes(location.hash)||document.getElementById('sfLivePublic'))return;
  const host=document.getElementById('sfLiveRoot');if(!host)return;
  const root=node('section');root.id='sfLivePublic';host.replaceChildren(root);
- root.append(node('p','Check in when you arrive at a show. Your name and check-in are shared privately with Stickyfrog’s owner. Times are shown in your device’s time zone.'));
+ root.append(node('p','Check in when you arrive at a show. Your name and check-in are shared privately with Stickyfrog. Times are shown in your device’s time zone.'));
  if(!user){const controls=node('div',undefined,'sfBookingControls');for(const [label,route] of [['Sign in to check in','login'],['Create free account','register']])controls.append(button(label,()=>{returnRoute=location.hash.slice(1);go(route);}));root.append(controls);}
  const refresh=button('Refresh shows',load),status=node('p'),list=node('div');status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.append(refresh,status,list);
  let busy=false,events=[],mine=new Map(),notice='';
@@ -41,12 +41,12 @@ function mountPublic({getUser,getToken}){
    const own=mine.get(e.id);
    if(own){card.append(node('p','✓ You checked in on '+time(own.created_at)));card.append(button('Undo my check-in',()=>{if(confirm('Remove your check-in for '+e.title+'?'))act({action:'undo_checkin',id:e.id});}));}
    else if(!e.accepting_checkins){
-    const when=Date.now()<Date.parse(e.opens_at)?'Check-in window opens: '+time(e.opens_at):Date.now()>=Date.parse(e.closes_at)?'Check-in has ended.':'The owner has not opened check-in yet.';
+    const when=Date.now()<Date.parse(e.opens_at)?'Check-in window opens: '+time(e.opens_at):Date.now()>=Date.parse(e.closes_at)?'Check-in has ended.':'Stickyfrog has not opened check-in yet.';
     card.append(node('p',when));
    }else if(!user){card.append(node('p','Sign in above to check in at this show.'));}
    else{
     const form=document.createElement('form');form.className='sfLiveCheckin';
-    form.innerHTML='<label>Your display name<input class="field" name="displayName" required maxlength="80" autocomplete="nickname"></label><label class="sfBookingConsent"><input type="checkbox" name="consent" required> Share my name and this check-in privately with Stickyfrog’s owner.</label><button class="cta" type="submit">I’m here!</button>';
+    form.innerHTML='<label>Your display name<input class="field" name="displayName" required maxlength="80" autocomplete="nickname"></label><label class="sfBookingConsent"><input type="checkbox" name="consent" required> Share my name and this check-in privately with Stickyfrog.</label><button class="cta" type="submit">I’m here!</button>';
     form.elements.displayName.value=fanName||user.displayName||'';form.elements.displayName.oninput=()=>{fanName=form.elements.displayName.value;};
     form.onsubmit=event=>{event.preventDefault();if(form.reportValidity())act({action:'check_in',id:e.id,displayName:form.elements.displayName.value.trim(),consent:form.elements.consent.checked});};card.append(form);
    }
@@ -76,7 +76,7 @@ function mountOwner({authorized,getToken}){
  form.elements.startsAt.addEventListener('change',()=>{if(!form.elements.closesAt.value&&form.elements.startsAt.value)form.elements.closesAt.value=localInput(new Date(form.elements.startsAt.value).getTime()+8*3600000);capture();});
  function clear(){editId=null;editDraft={};form.reset();}
  root.querySelector('[data-new]').onclick=()=>{if(!busy){clear();status.textContent='New private show draft.';}};
- async function request(body){const token=await getToken();if(!active())throw Error('Owner session changed.');const data=await api(body,token);if(!active())throw Error('Owner session changed.');return data;}
+ async function request(body){const token=await getToken();if(!active())throw Error('Administrator session changed.');const data=await api(body,token);if(!active())throw Error('Administrator session changed.');return data;}
  async function mutate(body,message){
   if(!active()||busy)return;setBusy(true);status.textContent='Saving show…';let ok=false;
   try{await request(body);if(!active())return;notice=message;ok=true;if(body.action==='save_event')clear();if(body.action==='delete_event'&&selected===body.id){selected=null;attendance.replaceChildren();}}

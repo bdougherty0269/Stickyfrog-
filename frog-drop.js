@@ -21,7 +21,7 @@ function showDrop(d,owner=false){
  if(d.details)card.append(node('p',d.details));
  if(d.event_title)card.append(node('p','Show: '+d.event_title));
  card.append(node('p','Claim opens: '+time(d.opens_at)),node('p','Claim deadline: '+time(d.closes_at)));
- if(d.stage_only)card.append(node('p','In-person stage reward: stay checked in at this show. The owner confirms attendance and hands over your reward.'));
+ if(d.stage_only)card.append(node('p','In-person stage reward: stay checked in at this show. Stickyfrog confirms attendance and hands over your reward.'));
  if(d.claimed_at)card.append(node('p','Claimed: '+time(d.claimed_at)));
  if(d.fulfilled_at)card.append(node('p','Handed over: '+time(d.fulfilled_at)));
  return card;
@@ -32,9 +32,9 @@ function mountPublic({getUser,getToken}){
  if(location.hash!=='#drop'||document.getElementById('sfDropPublic'))return;
  const host=document.getElementById('sfDropRoot');if(!host)return;
  const root=node('section');root.id='sfDropPublic';host.replaceChildren(root);
- root.append(node('p','Your private Stickyfrog rewards. The owner chooses each drop and personally arranges the handover. Claiming a reward lets the owner know you want it.'));
+ root.append(node('p','Your private Stickyfrog rewards. Stickyfrog chooses each drop and personally arranges the handover. Claiming a reward lets Stickyfrog know you want it.'));
  if(!user){root.append(node('p','Sign in to see your rewards or optionally join the reward list.'));for(const [text,route] of [['Sign in','login'],['Create free account','register']])root.append(button(text,()=>{returnToDrop=true;go(route);}));return;}
- const form=node('form');form.innerHTML='<label>Your reward-list name<input class="field" name="displayName" required maxlength="80" autocomplete="nickname"></label><label class="sfBookingConsent"><input type="checkbox" name="consent" required> Share this name privately with the owner so I can be considered for a drop.</label><button type="submit">Join / update reward list</button>';
+ const form=node('form');form.innerHTML='<label>Your reward-list name<input class="field" name="displayName" required maxlength="80" autocomplete="nickname"></label><label class="sfBookingConsent"><input type="checkbox" name="consent" required> Share this name privately with Stickyfrog so I can be considered for a drop.</label><button type="submit">Join / update reward list</button>';
  root.append(node('h2','Optional reward list'),node('p','Joining does not guarantee a reward. You can receive a drop through a show check-in or your existing membership without joining this list.'),form);
  const leave=button('Leave reward list',()=>{if(confirm('Remove your name from the reward sign-up list? Earlier show check-ins and reward records are kept.'))act({action:'leave'},'You left the reward sign-up list.');});leave.hidden=true;
  const refresh=button('Refresh my rewards',load),status=node('p'),list=node('div'),nav=node('div',undefined,'sfBookingControls');status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.append(leave,node('h2','My rewards'),refresh,status,list,nav);
@@ -53,8 +53,8 @@ function mountPublic({getUser,getToken}){
    const d=await request({action:'mine',page});if(!active())return;leave.hidden=!d.profile;
    if(d.profile){form.elements.displayName.value=d.profile.display_name;form.elements.consent.checked=true;}
    else{form.reset();form.elements.displayName.value=user.displayName||'';}
-   status.textContent=notice||(d.total?d.total+' reward(s).':'No drops for you yet. Check back after the owner issues a reward.');notice='';
-   for(const drop of d.drops){const card=showDrop(drop);if(drop.effective_status==='pending')card.append(button('Claim this reward',()=>act({action:'claim',id:drop.id},'Reward claimed! The owner will arrange the handover.')));list.append(card);}
+   status.textContent=notice||(d.total?d.total+' reward(s).':'No drops for you yet. Check back after Stickyfrog issues a reward.');notice='';
+   for(const drop of d.drops){const card=showDrop(drop);if(drop.effective_status==='pending')card.append(button('Claim this reward',()=>act({action:'claim',id:drop.id},'Reward claimed! Stickyfrog will arrange the handover.')));list.append(card);}
    if(page>0)nav.append(button('Previous 100',()=>{page--;load();}));if((page+1)*100<d.total)nav.append(button('Next 100',()=>{page++;load();}));
   }catch(e){if(active())status.textContent=e.message;}finally{setBusy(false);}
  }
@@ -70,7 +70,7 @@ function mountOwner({authorized,getToken,getMembers=async()=>[]}){
  let busy=false,page=0,fanPage=0,fans=[],selectedFan=null,notice='';
  const active=()=>root.isConnected&&authorized()&&location.hash==='#admin';
  const setBusy=v=>{busy=v;for(const el of root.querySelectorAll('button,fieldset,select'))el.disabled=v;};
- async function request(body,url){const token=await getToken();if(!active())throw Error('Owner session changed.');const d=await api(body,token,url);if(!active())throw Error('Owner session changed.');return d;}
+ async function request(body,url){const token=await getToken();if(!active())throw Error('Administrator session changed.');const d=await api(body,token,url);if(!active())throw Error('Administrator session changed.');return d;}
  function capture(){for(const key of fields)savedDraft[key]=form.elements[key].value;savedDraft.stageOnly=form.elements.stageOnly.checked;const f=fans.find(x=>x.uid===form.elements.recipientUid.value);if(f){selectedFan=f;savedDraft.recipientName=f.display_name;}}
  function deadline(){
   const start=new Date(form.elements.opensAt.value),n=Number(form.elements.duration.value),unit=form.elements.unit.value;if(unit==='exact')return new Date(form.elements.closesAt.value);

@@ -1,3 +1,11 @@
+# Stickyfrog identity and administration wording — December 6, 2026
+
+Brian clarified: "I don't want to be listed as the owner of Stickyfrog, Stickyfrog is the owner." Use Stickyfrog as the app and band identity in fan-facing rewards, booking, press-kit requests, show check-ins, suggestions, gallery moderation and activity consent. The private hub is Stickyfrog Control Center. Its protected account displays Stickyfrog and the role Administrator; public posts no longer append Owner. Preserve Brian's musician identity wherever it is part of band content.
+
+This is a display and wording change. The existing protected UID, internal owner role values, Firebase/Supabase access checks, database records and manual reward controls remain unchanged. All app scripts parse and the ten existing Frog Live/Frog Drop DOM checks passed. No new tests or backend deployment needed for this wording change. Next: publish and verify live branding. Press-kit release remains on hold.
+
+---
+
 # Frog Drop — published and verified December 6, 2026
 
 Frog Drop is live. PR #4 merged as `0001878fc0d5a4e3548e9c663839cd9905973587`: https://github.com/bdougherty0269/Stickyfrog-/pull/4. GitHub Pages deployment `47708378978`, Frog Drop CI `47708379910` and Frog Live CI `47708379847` all completed successfully for that exact commit. The final pre-merge Frog Drop CI `47708304988` also passed.
