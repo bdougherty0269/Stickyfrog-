@@ -37,7 +37,24 @@ match /suggestionCooldowns/{uid} {
       && d.keys().hasOnly(['lastSubmittedAt','suggestionId'])
       && d.lastSubmittedAt == request.time
       && d.suggestionId is string
-      && d.suggestionId.matches('^[A-Za-z0-9]{20}
+      && d.suggestionId.matches('^[A-Za-z0-9]{20}      && !exists(p)
+      && getAfter(p).data.uid == uid
+      && getAfter(p).data.createdAt == request.time;
+  }
+  allow get: if request.auth != null && request.auth.uid == uid;
+  allow list, delete: if false;
+  allow create: if validCooldown();
+  allow update: if validCooldown()
+    && resource.data.lastSubmittedAt + duration.value(60,'s') <= request.time;
+}
+```
+
+Client contract (implemented behind disabled submission gate): use a Firestore writeBatch with a new auto-ID suggestion and a set on suggestionCooldowns/{uid}, both timestamps set with serverTimestamp(). No client read of the limiter is necessary. Trim message before submission. Keep submit disabled during the request. Report permission failures without claiming success. Use updateDoc for owner status updates rather than an upsert.
+
+Required tests: anonymous create denied; valid signed-in atomic submission succeeds; standalone create and limiter write denied; two suggestions in one batch denied; repeat within 60 seconds denied; repeat after cooldown allowed; forged UID, status, timestamp, category, extra fields and oversized message denied; fan read/list/update/delete denied including own submissions; owner list/status update/delete allowed; existing app regression tests. Per-account cooldown is not comprehensive bot protection; multiple accounts can evade it. Consider Firebase App Check separately if needed.
+
+This is a proposed, untested rules fragment, not a published ruleset. No paid service is required for this design within applicable Firestore free quotas.
+)
       && !exists(p)
       && getAfter(p).data.uid == uid
       && getAfter(p).data.createdAt == request.time;
