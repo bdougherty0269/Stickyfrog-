@@ -1,3 +1,15 @@
+# Stickyfrog recovery checkpoint — booking live; press kit on hold
+
+## Brian's current instruction — December 6, 2026
+
+Brian said: "Don't release a press kit yet, I would like to work on that together." The press kit must remain unpublished until Brian and the assistant develop it together and Brian explicitly approves its release. General app deployment authorization does not override this specific hold.
+
+Removal prepared: public press kit route/menu/tile, home PDF link, booking-form PDF link, published PDF file and press-kit generator source are removed from the current website tree. Book the Band, the private booking inbox, and all other working features are preserved. Draft material remains recoverable from prior revisions for collaborative work; no repository history rewrite is performed.
+
+Deployment and live removal verification are pending at this checkpoint. Do not state the kit has been fully withdrawn until the removal deployment succeeds and the public PDF URL is checked.
+
+## Earlier implementation history (press kit publication superseded by the hold above)
+
 # Stickyfrog recovery checkpoint — Book the Band and press kit published
 
 ## Published feature — December 6, 2026
