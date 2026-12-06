@@ -37,7 +37,8 @@ match /suggestionCooldowns/{uid} {
       && d.keys().hasOnly(['lastSubmittedAt','suggestionId'])
       && d.lastSubmittedAt == request.time
       && d.suggestionId is string
-      && d.suggestionId.matches('^[A-Za-z0-9]{20}      && !exists(p)
+      && d.suggestionId.matches('^[A-Za-z0-9]{20}$')
+      && !exists(p)
       && getAfter(p).data.uid == uid
       && getAfter(p).data.createdAt == request.time;
   }
