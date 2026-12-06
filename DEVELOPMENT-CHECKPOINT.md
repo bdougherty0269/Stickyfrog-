@@ -1,25 +1,35 @@
-# Stickyfrog recovery checkpoint — December 6, 2026
+# Stickyfrog recovery checkpoint — December 6, 2026, 10:49 AM EST
 
-## Verified evidence
+## Latest completed milestone
 
-- Main before this repair: `6078cf886359c39fe2dd555b9834e68ffad73923`.
-- Inbox diagnostics were deployed successfully by Pages run `47666386596`.
-- Suggestion rules publication passed in run `47624243996`, including emulator security checks and release verification.
-- Read-only run `47652743283` confirmed the live suggestion fragment exactly matches the tested fragment. Full live rules SHA256: `6fbb07c306772b178d9f001899fc3231556056fcd401447ba3d308b22978a9b9`.
-- The prepublication backup contains owner UID `2V2Dxb5incUBocSmgZHndQIHXd82`; the application authenticates its owner using `2V2DxbSincUBocSmgZHndQIHXd82`. The differing character is digit 5 versus capital S.
-- Earlier emulator checks replaced the owner UID with a synthetic test owner, so they did not validate this production identity mismatch.
-- The live owner page loads, but the isolated test browser has no signed-in owner session. Authenticated end-to-end testing remains outstanding.
+Published and verified the Firebase owner ID correction. The rules had digit `5` where the application owner's UID contains capital `S`:
 
-## Current repair
+- Previous rules owner: `2V2Dxb5incUBocSmgZHndQIHXd82`
+- Correct application/rules owner: `2V2DxbSincUBocSmgZHndQIHXd82`
 
-Added a guarded workflow that retrieves current production rules, requires the verified baseline hash, backs up the entire ruleset, and prepares exactly one character of change to align the rules owner with the application owner. It reproduces the original inbox denial using the actual application UID, then tests owner query and moderation, rejected fan/anonymous/misspelled-owner access, fan and owner atomic submissions, cooldown enforcement, and existing Bathroom Wall, members, Frog Watch, and Frog Pit permissions. Publication occurs only after all checks pass and after confirming production has not changed during testing.
+This mismatch caused the production rules to reject the intended owner's private inbox query. The earlier emulator tests replaced the owner UID with a synthetic test name and therefore missed the identity mismatch.
 
-## Security test result
+## Evidence
 
-Run `47669018521`, job `146143533554`, reproduced the original owner inbox denial and passed the full candidate test suite, using the exact app owner UID without substitution. Fan and owner submissions, cooldown, validation, owner moderation, private inbox access, and existing wall/member/Frog Watch/Frog Pit checks passed. Production baseline verification and backup succeeded. Publication stopped before changing the live release because the source comparison incorrectly depended on JSON property order. The comparator now compares each source file's exact name and content, including file count; the full guarded workflow will rerun.
+- Repair implementation commit: `41b09ff35e20b8c48d6e2a08768c9509c1bb07b0`.
+- Source comparison correction commit: `312986f61f2252ab32e7dca6dd44a691d5ea65b0`.
+- Successful verification/publication run: `47669156539`, job `146143975170`, https://github.com/bdougherty0269/Stickyfrog-/actions/runs/47669156539.
+- At 15:49:07 UTC, the emulator reproduced denial for the exact application UID under the original production rules.
+- At 15:49:08 UTC, the candidate passed owner inbox query/moderation, denied anonymous/fan/misspelled-owner reads, fan and owner atomic submissions, 60-second cooldown, invalid field rejection, and existing Bathroom Wall/member/Frog Watch/Frog Pit permissions.
+- At 15:49:11 UTC, the workflow published the exact tested candidate and confirmed the active release points to it.
+- Published ruleset: `projects/stickyfrog-official/rulesets/060e9e57-c98d-4514-b671-498f35b0f079`.
+- Candidate SHA256: `937eb15f6bd17570721e8b9e02f159b71df505f78f4af699c3a7b9a369f7c31a`.
+- Prior ruleset: `projects/stickyfrog-official/rulesets/c870220a-ab16-4858-a9c5-f8a4097a3659`; SHA256 `6fbb07c306772b178d9f001899fc3231556056fcd401447ba3d308b22978a9b9`.
+- Production backup artifact: `15995549625`; verification artifact: `15996355434`. Retrieved verification artifact and independently confirmed that reverting the one owner UID character exactly restores the prior rules hash.
 
-## Pending verification
+No application UI, Frogography code, production data, or suggestion privacy/cooldown rules changed. No paid services added.
 
-Do not claim the correction is published until its publication step succeeds. After publication, record its run, verify the stored rules match the tested candidate, and ask Brian to refresh the inbox and test a suggestion from his signed-in app. The owner mismatch explains an owner read denial; the previously reported submission failure still requires an authenticated live retest.
+## Remaining live test
 
-No app UI changes, paid services, or production data edits are part of this repair. Existing Frogography work is preserved.
+The isolated browser is signed out, so authenticated end-to-end testing is not complete. Brian should open his signed-in Stickyfrog app, open Owner Control Center → Private Suggestion Inbox, and tap Refresh suggestions. Record whether it loads, then send one test suggestion and confirm it appears in the private inbox. If it fails, capture the exact visible Firebase error code; do not assume a cooldown or permissions cause without evidence.
+
+The submission code uses an atomic batch that creates `suggestions/{autoId}` and updates `suggestionCooldowns/{uid}`. It passed with the current full rules in the emulator for both fans and the exact owner UID. A successful authenticated live submission has not yet been observed in this session.
+
+## Earlier verified milestones
+
+Inbox error diagnostics deployed successfully in Pages run `47666386596` at commit `6078cf886359c39fe2dd555b9834e68ffad73923`. Suggestion cooldown rules were published and tested in run `47624243996`; read-only run `47652743283` confirmed the live suggestion fragment matched exactly before this owner repair.
