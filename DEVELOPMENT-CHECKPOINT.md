@@ -1,4 +1,27 @@
-# Stickyfrog recovery checkpoint — December 6, 2026, 11:02 AM EST
+# Stickyfrog recovery checkpoint — Book the Band and press kit implementation
+
+## New feature implementation — December 6, 2026
+
+Book the Band is implemented with account-free private request submission, full-band/Bare Bones selection, preferred date/time, venue/location, budget/details and contact consent. The owner-only Booking Inbox supports status filters, Mark contacted, Archive, Reopen, Reply by email (opens the owner's email app; no automatic sending), and confirmed Delete. A downloadable one-page PDF press kit contains official app artwork, the current stage lineup, band overview, both performance formats, and a booking link/QR code.
+
+Storage uses the existing healthy Stickyfrog-Frogography Supabase project `jwatfevnzgxovkxdeyvk`. No Firebase rules were modified. New tables `booking_requests` and `booking_rate_limits` have RLS enabled, no public or signed-in client grants, and service-role-only access. The atomic submission RPC is SECURITY INVOKER and executable only by service_role. Edge function `booking-requests` version 1 handles public validated intake and verifies Firebase RS256 JWTs, the exact owner UID `2V2DxbSincUBocSmgZHndQIHXd82`, and owner membership before all list/status/delete actions. It also enforces size limits, a signed form challenge, a honeypot, bounded server-side email/IP/global rate limits, and idempotent retry references. Rate identity values are HMAC hashes; raw IPs are not stored.
+
+## Verification so far
+
+- Six local Node test groups passed: strict fields/contact/date validation, unauthorized private actions, public RPC submission, challenge and honeypot rejection, bounded owner queries/status actions, cross-origin and oversized request denial.
+- Rolled-back service-role SQL checks passed: successful insert, identical replay, cooldown rejection and exactly one stored row.
+- Verified anon/authenticated cannot read the private table, public cannot execute the intake RPC, and table RLS is enabled.
+- Live HTTP checks passed: public submission, identical retry without duplication, server cooldown, private action denial, forged owner token rejection, and denied direct REST table reads.
+- One clearly labeled synthetic request is retained for Brian's signed-in owner UI check: `d917aacb-6e23-430a-8b78-1da541c7edbf`, venue `AUTOMATED TEST - no event`, contact email at `example.invalid`. It represents no real event and no email was sent.
+- All inline application scripts parse. PDF rendered and visually inspected after font embedding and image optimization.
+
+## Next verification
+
+Confirm GitHub Pages deployment of the new frontend assets and booking CI checks, then inspect the live public form and press kit links. The isolated browser is signed out, so Brian's signed-in Android app must verify the new private Booking Inbox. Do not claim a live owner booking list/status/delete interaction until observed. Keep the existing Suggestion Box and Frogography functionality intact. No paid services or automatic outgoing messages.
+
+## Completed Suggestion Box checkpoint (retained)
+
+### December 6, 2026, 11:02 AM EST
 
 ## Latest completed milestone — Suggestion Box submission and owner management verified
 
@@ -59,3 +82,4 @@ The previously used isolated browser is signed out. Do not restart diagnosis or 
 ## Earlier verified milestones
 
 Inbox error diagnostics deployed successfully in Pages run `47666386596` at commit `6078cf886359c39fe2dd555b9834e68ffad73923`. Suggestion cooldown rules were published and tested in run `47624243996`; read-only run `47652743283` confirmed the live suggestion fragment matched exactly before this owner repair.
+
