@@ -6,7 +6,11 @@ All 27 local handler/DOM tests passed again. Corrected a persistent "Loading sho
 
 Deployed `frog-live` Edge Function v1 (`0462181f-64a8-4b0c-9b25-6eff5394a451`), active. It validates Firebase RS256 tokens itself, rejects anonymous providers, and requires the exact owner UID plus a live owner membership read for private controls. Function SHA256: `6aff8b88811796c95b3ab9cf297ee7c74641408ed89f3cfb5fadd89157ace975`.
 
-Still pending: live fan HTTP/browser checks, publication to main/Pages, published-byte verification. Owner live UI is not yet verified. No paid services or automatic rewards introduced; press kit stays on hold.
+Live HTTP verification passed using a temporary ordinary Firebase email/password account: public shows expose no attendee data or counts; every personal/owner action rejects signed-out requests; a signed-in fan cannot manage shows/read attendance; consent is mandatory; identity comes from the token despite a spoofed body UID; successful check-in and identical retry return the same receipt and one personal record; a tampered token is rejected; undo removes only the caller's check-in; direct REST reads are denied. The account and check-in were removed in cleanup. Synthetic event `57d9ac02-6c29-4d23-aacf-7316f5951ec4` was then removed; database counts returned to zero events/zero check-ins.
+
+Remote implementation checkpoint: `a37080fc7479d26d471ced0ccc4582ae342e8782`, CI `47684406898` passed. PR #3: https://github.com/bdougherty0269/Stickyfrog-/pull/3. Follow-up clock migration applied as `20261206181530_frog_live_checkin_clock_after_lock`. Local Playwright cannot launch because the Chromium executable is missing behind its installed wrapper; use the cloud browser to verify the published page.
+
+Still pending: publication to main/Pages, published-byte and browser verification. Signed-in owner UI has DOM/database coverage and exact-owner-UID verification, but Brian's actual owner session is not available in the isolated browser. No paid services or automatic rewards introduced; press kit stays on hold.
 
 ## Earlier prepared milestone
 
