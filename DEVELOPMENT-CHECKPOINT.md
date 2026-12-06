@@ -1,6 +1,10 @@
-# Stickyfrog recovery checkpoint — December 6, 2026, 10:49 AM EST
+# Stickyfrog recovery checkpoint — December 6, 2026, 10:52 AM EST
 
-## Latest completed milestone
+## Latest completed milestone — live inbox verified
+
+Brian supplied an Android screenshot at 10:52 AM EST showing the signed-in private Suggestion Inbox successfully loading a stored suggestion. Category filter: Other. Result: `1 suggestions shown (latest 100)`. Suggestion message: `Test`; status: `new`; stored timestamp: December 6, 2026, 10:14:26 AM. Mark reviewed, Save idea, and Delete controls are visible. This verifies authenticated live owner inbox access and retrieval of a persisted suggestion after the owner ID correction. The timestamp shows this test suggestion had already been saved before the permission repair; it is not evidence of a new submission after the repair.
+
+## Published repair
 
 Published and verified the Firebase owner ID correction. The rules had digit `5` where the application owner's UID contains capital `S`:
 
@@ -24,11 +28,11 @@ This mismatch caused the production rules to reject the intended owner's private
 
 No application UI, Frogography code, production data, or suggestion privacy/cooldown rules changed. No paid services added.
 
-## Remaining live test
+## Remaining live verification
 
-The isolated browser is signed out, so authenticated end-to-end testing is not complete. Brian should open his signed-in Stickyfrog app, open Owner Control Center → Private Suggestion Inbox, and tap Refresh suggestions. Record whether it loads, then send one test suggestion and confirm it appears in the private inbox. If it fails, capture the exact visible Firebase error code; do not assume a cooldown or permissions cause without evidence.
+Next: Brian taps Mark reviewed on the Test suggestion and confirms `Status: reviewed`. Save idea and Delete have passed emulator checks but their live controls have not yet been exercised in this session. A fresh submission after the owner correction and a live cooldown retry have not been observed. Avoid declaring those interactions verified until their outcomes are observed.
 
-The submission code uses an atomic batch that creates `suggestions/{autoId}` and updates `suggestionCooldowns/{uid}`. It passed with the current full rules in the emulator for both fans and the exact owner UID. A successful authenticated live submission has not yet been observed in this session.
+The isolated test browser remains signed out. Use Brian's signed-in Android app for the live checks. The atomic submission contract and cooldown passed against the full corrected rules in the emulator for both fan and actual app owner identities.
 
 ## Earlier verified milestones
 
