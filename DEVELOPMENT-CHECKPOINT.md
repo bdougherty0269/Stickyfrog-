@@ -1,3 +1,9 @@
+# Press kit request implementation — December 6, 2026
+
+Brian requests that Book the Band stay open without an account, while press kit requests require sign-in and are fulfilled only at his discretion. The kit itself remains on hold pending collaborative development and explicit release approval.
+
+Milestone: private press-kit request tables and atomic intake RPC applied. Rolled-back service-role SQL checks passed insert, idempotent replay, cross-user reference conflict, 60-second cooldown, review and deletion. Six new handler test groups and all six existing booking test groups pass. Server verifies Firebase JWT signatures, issuer, audience and expiry; owner actions additionally require the exact owner UID and live owner membership. No kit or download link is exposed. Live anonymous/forged-token calls for all actions and direct table reads are denied. New free account registration is connected so visitors can obtain a sign-in for requests; membership privileges remain owner-managed. UI publication and live authenticated request verification are pending.
+
 # Stickyfrog recovery checkpoint — booking live; press kit on hold
 
 ## Brian's current instruction — December 6, 2026

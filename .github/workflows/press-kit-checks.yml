@@ -1,0 +1,20 @@
+name: Press kit request authentication and privacy
+on:
+  push:
+    branches: [main]
+    paths: ['press-kit.js', 'supabase/functions/press-kit-requests/**', 'tests/press-kit-*.mjs', '.github/workflows/press-kit-checks.yml']
+  pull_request:
+    paths: ['press-kit.js', 'supabase/functions/press-kit-requests/**', 'tests/press-kit-*.mjs', '.github/workflows/press-kit-checks.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check press-kit.js
+      - run: node --test tests/press-kit-handler.test.mjs tests/booking-handler.test.mjs
