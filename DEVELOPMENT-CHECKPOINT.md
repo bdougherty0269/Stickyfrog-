@@ -1,8 +1,32 @@
-# Press kit request implementation — December 6, 2026
+# Press kit requests — deployed and verified December 6, 2026
 
 Brian requests that Book the Band stay open without an account, while press kit requests require sign-in and are fulfilled only at his discretion. The kit itself remains on hold pending collaborative development and explicit release approval.
 
-Milestone: private press-kit request tables and atomic intake RPC applied. Rolled-back service-role SQL checks passed insert, idempotent replay, cross-user reference conflict, 60-second cooldown, review and deletion. Six new handler test groups and all six existing booking test groups pass. Server verifies Firebase JWT signatures, issuer, audience and expiry; owner actions additionally require the exact owner UID and live owner membership. No kit or download link is exposed. Live anonymous/forged-token calls for all actions and direct table reads are denied. New free account registration is connected so visitors can obtain a sign-in for requests; membership privileges remain owner-managed. UI publication and live authenticated request verification are pending.
+## Current published behavior
+
+- Home, menu and booking page link to Request a Press Kit. Signed-out visitors see Sign in and Create free account; the request form requires an authenticated account.
+- Signed-in requests use the account email and capture name, optional organization, reason and contact consent. Identity and email come from verified Firebase tokens on the server.
+- Owner Control Center includes Private Press Kit Requests, status filtering, Mark reviewed, Mark sent manually, Decline, Archive, Reopen, Reply by email and confirmed Delete. Mark sent manually only changes a status; it requires confirmation and does not send or release a kit.
+- Private records and rate limits have RLS enabled and no anon/authenticated table grants. Owner actions require the exact application owner UID and a live owner membership check. No Firebase rules changed for this feature.
+- The PDF and all public download links remain withdrawn. No automatic fulfillment, emails, new paid services or charges were added.
+
+## Verified evidence
+
+- Feature commit on remote main: `0da1f8f809493d545a03f72fb68c0e3f55e802cd`.
+- Pages deployment `47675999291`: completed successfully. Press-kit authentication/privacy CI `47676000158`: completed successfully. All 12 local booking and press-kit handler test groups passed.
+- Published index.html and press-kit.js bytes match the committed implementation. Public Stickyfrog-Press-Kit.pdf returns HTTP 404.
+- Supabase press-kit-requests function version 1 is active. Migration `20261206164904_private_press_kit_requests` is applied. Both private tables have RLS; SQL confirmed anon and authenticated roles cannot SELECT.
+- Live HTTP verification created an ordinary synthetic email/password Firebase account, submitted a request and received its receipt. Identical replay returned the same reference; SQL independently found exactly one correct-user row with status new and consent true.
+- Every signed-out action returned 401. The ordinary signed-in account received 403 for list/status/delete. An immediate second request returned 429 with server cooldown feedback; a tampered JWT returned 401.
+- Verification request `ea587d26-206d-4e7d-b336-26387fe1dbcd`, its per-user rate key and the newly created Firebase account were removed after testing. Earlier synthetic request `d6c9774c-ebeb-4b57-999f-d102d4de7173` (APP TEST - signed-in API) remains available for Brian's owner inbox check.
+- Live browser verified the signed-out press-kit gate, the free registration screen, home and booking links, and the account-free booking form with its submit button enabled. An initially cached older page showed the home screen at #press; the fresh revision URL loaded the correct screen. Do not treat that cache observation as a Firebase or permissions failure.
+- Verified live request-page URL: https://bdougherty0269.github.io/Stickyfrog-/?v=press-request-1796576445#press
+
+## Remaining phone check
+
+Brian's signed-in owner browser session is not available in the isolated test browser. Do not claim a live owner UI list/status/delete check or a full signed-in browser form submission was completed. Authenticated submission/privacy was tested through the live API, while owner moderation handlers passed automated tests. In Brian's Android app: refresh, then open Owner Control Center → Private Press Kit Requests → Refresh press kit requests. The earlier APP TEST - signed-in API record can be used to check review/filter/delete. Status changes never send the kit. No new authorization or Firebase access setup is required.
+
+The optional local Playwright smoke script could not launch because the installed browser executable was missing; cloud-browser checks and the independent live API test above supplied the stated verification. The smoke script's cleanup now supplies the same approved app Origin/Referer headers used by successful API cleanup.
 
 # Stickyfrog recovery checkpoint — booking live; press kit on hold
 
@@ -10,9 +34,9 @@ Milestone: private press-kit request tables and atomic intake RPC applied. Rolle
 
 Brian said: "Don't release a press kit yet, I would like to work on that together." The press kit must remain unpublished until Brian and the assistant develop it together and Brian explicitly approves its release. General app deployment authorization does not override this specific hold.
 
-Removal prepared: public press kit route/menu/tile, home PDF link, booking-form PDF link, published PDF file and press-kit generator source are removed from the current website tree. Book the Band, the private booking inbox, and all other working features are preserved. Draft material remains recoverable from prior revisions for collaborative work; no repository history rewrite is performed.
+Withdrawal deployed: the old public press-kit download route, home PDF link, booking-form PDF link, PDF file and press-kit generator source were removed. The new press route accepts requests only. Book the Band, the private booking inbox, and all other working features are preserved. Draft material remains recoverable from prior revisions for collaborative work; no repository history rewrite is performed.
 
-Deployment and live removal verification are pending at this checkpoint. Do not state the kit has been fully withdrawn until the removal deployment succeeds and the public PDF URL is checked.
+Withdrawal deployment `47674377933` succeeded. The later request-only deployment and HTTP 404 check above independently confirm the PDF remains withdrawn.
 
 ## Earlier implementation history (press kit publication superseded by the hold above)
 

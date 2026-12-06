@@ -60,7 +60,7 @@ const apiKey='AIzaSyDjvMN8gd2G8Sd1Byi2QI8zbDhytOvEh6U';
   console.log('Booking form remains available');
  }finally{
   if(!token){try{token=await page.evaluate(async()=>{const {getAuth}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');return getAuth().currentUser?.getIdToken();});}catch{}}
-  if(token){const response=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})});if(!response.ok)throw Error('Synthetic account cleanup failed: '+response.status);console.log('Synthetic Firebase account deleted');}
+  if(token){const response=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+apiKey,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://bdougherty0269.github.io',Referer:'https://bdougherty0269.github.io/Stickyfrog-/'},body:JSON.stringify({idToken:token})});if(!response.ok)throw Error('Synthetic account cleanup failed: '+response.status);console.log('Synthetic Firebase account deleted');}
   await browser.close();
  }
 })().catch(error=>{console.error(error.message);process.exitCode=1;});
