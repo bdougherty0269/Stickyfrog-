@@ -1,4 +1,4 @@
-# Stickyfrog recovery checkpoint — December 6, 2026, 10:54 AM EST
+# Stickyfrog recovery checkpoint — December 6, 2026, 10:56 AM EST
 
 ## Latest completed milestone — live inbox verified
 
@@ -11,6 +11,10 @@ Brian's Android screenshot at 10:53 AM EST shows the same Test suggestion with `
 ## Live save verified
 
 Brian's Android screenshot at 10:54 AM EST shows the same Test suggestion with `Status: saved` after the requested Save idea/Refresh suggestions check. This verifies the live save status update and retrieval. The Other filter, suggestion text, and original stored timestamp are unchanged. Live inbox loading, Mark reviewed, and Save idea are now verified.
+
+## Live delete verified — inbox checks complete
+
+Brian supplied Android screenshots showing the permanent-delete confirmation at 10:55 AM EST, followed at 10:56 AM EST by the same private inbox with the Other category selected and `0 suggestions shown (latest 100)`. The previously displayed Test suggestion is gone. This verifies the live delete confirmation, removal, and subsequent inbox retrieval for that test record. Live owner inbox loading, Mark reviewed, Save idea, and Delete are all now verified.
 
 ## Published repair
 
@@ -38,7 +42,7 @@ No application UI, Frogography code, production data, or suggestion privacy/cool
 
 ## Remaining live verification
 
-Inbox loading, Mark reviewed, and Save idea are verified live. Remaining inbox control check: Brian can delete the disposable Test suggestion, confirm removal, and refresh to verify it no longer appears. Delete passed emulator checks but its live control has not yet been exercised in this session. A fresh submission after the owner correction and a live cooldown retry have not been observed. Avoid declaring those interactions verified until their outcomes are observed.
+Owner inbox loading, Mark reviewed, Save idea, and Delete are all verified live from Brian's Android screenshots. The disposable Test record was removed. The earlier live submission is evidenced by the persisted Test record, originally created at 10:14:26 AM. A fresh submission after the owner correction and a live cooldown retry have not been observed; the atomic submission contract and cooldown passed automated emulator tests. Avoid describing these latter live interactions as observed.
 
 The isolated test browser remains signed out. Use Brian's signed-in Android app for the live checks. The atomic submission contract and cooldown passed against the full corrected rules in the emulator for both fan and actual app owner identities.
 
