@@ -1,0 +1,40 @@
+name: Read-only Firebase suggestion verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c485ea8358ef78f5cd0ce98c4e16c7221427f01e
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          workload_identity_provider: projects/982422879323/locations/global/workloadIdentityPools/stickyfrog-github/providers/github-actions
+          service_account: stickyfrog-github-deploy@stickyfrog-official.iam.gserviceaccount.com
+          token_format: access_token
+      - name: Compare live suggestion rules
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          base=https://firebaserules.googleapis.com/v1
+          release=$(curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$base/projects/stickyfrog-official/releases/cloud.firestore")
+          ruleset=$(jq -er '.rulesetName' <<< "$release")
+          curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$base/$ruleset" > "$RUNNER_TEMP/live-rules.json"
+          python3 - <<'PY'
+          import json, pathlib, hashlib, os
+          files=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'live-rules.json').read_text())['source']['files']
+          assert len(files)==1
+          live=files[0]['content']
+          fragment=pathlib.Path('firebase/suggestion-cooldown.rules.fragment').read_text().strip()
+          print('Live rules SHA256:',hashlib.sha256(live.encode()).hexdigest())
+          assert fragment in live, 'Live suggestion fragment differs from tested fragment'
+          assert live.count('match /suggestions/')==1
+          assert live.count('match /suggestionCooldowns/')==1
+          print('Live suggestion fragment matches tested fragment exactly')
+          PY
