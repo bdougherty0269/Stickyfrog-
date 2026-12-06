@@ -1,3 +1,11 @@
+# Frog Live development checkpoint — December 6, 2026
+
+Brian authorized building signed-in show check-ins with an owner-only count and fan list. Rewards remain manually chosen and fulfilled. Press-kit creation and release remain on hold pending song samples, updated photos and Brian resuming that work.
+
+Prepared on branch `frog-live-dec6`: owner show drafts/publishing and enable/close/cancel controls, public show list, signed-in voluntary check-in/undo, private paginated owner fan list and exact counts, duplicate-safe server check-in RPC and service-only tables. Check-in opens two hours before the show and closes at the owner's chosen time, only while enabled. One account counts once per show; no GPS, ticket inventory, automated reward or public fan list is added. Check-ins are self-reported and are not proof of paid admission.
+
+All 27 local test groups pass: 10 Frog Live handler/security groups, five DOM interaction groups, and the 12 existing booking/press-kit groups. All app scripts parse. Database migration, function deployment, live API checks and Pages publication are still pending at this milestone. Main app behavior is unchanged until the tested feature is published.
+
 # Press kit requests — deployed and verified December 6, 2026
 
 Brian requests that Book the Band stay open without an account, while press kit requests require sign-in and are fulfilled only at his discretion. The kit itself remains on hold pending collaborative development and explicit release approval.
