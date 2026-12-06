@@ -22,9 +22,18 @@ Brian requests that Book the Band stay open without an account, while press kit 
 - Live browser verified the signed-out press-kit gate, the free registration screen, home and booking links, and the account-free booking form with its submit button enabled. An initially cached older page showed the home screen at #press; the fresh revision URL loaded the correct screen. Do not treat that cache observation as a Firebase or permissions failure.
 - Verified live request-page URL: https://bdougherty0269.github.io/Stickyfrog-/?v=press-request-1796576445#press
 
-## Remaining phone check
+## Android owner inbox retrieval verified — December 6, 2026, 12:13–12:15 PM EST
 
-Brian's signed-in owner browser session is not available in the isolated test browser. Do not claim a live owner UI list/status/delete check or a full signed-in browser form submission was completed. Authenticated submission/privacy was tested through the live API, while owner moderation handlers passed automated tests. In Brian's Android app: refresh, then open Owner Control Center → Private Press Kit Requests → Refresh press kit requests. The earlier APP TEST - signed-in API record can be used to check review/filter/delete. Status changes never send the kit. No new authorization or Firebase access setup is required.
+Brian supplied seven Android screenshots showing the Owner Control Center shortcuts, the press-kit status menu, and successful private inbox retrieval in his signed-in app.
+
+- Private Press Kit Requests loaded one request (latest 100): APP TEST - signed-in API, reference `d6c9774c-ebeb-4b57-999f-d102d4de7173`, status new. Its synthetic contact, organization, reason and received timestamp are visible. Mark reviewed, Mark sent manually, Decline and Archive controls are visible. The open status menu contains All requests, New, Reviewed, Sent manually, Declined and Archived.
+- Private Booking Inbox loaded one request (latest 100): APP TEST - no event, reference `76b0c50e-2ab3-4a9e-82c8-51f5e04250e6`, status new, event date June 12, 2027. Reply by email, Mark contacted, Archive and Delete controls are visible.
+- This verifies live authenticated owner list retrieval and rendering for both inboxes. The screenshots do not show any status change, filtered result, outgoing email or deletion. Do not mark those checks complete yet.
+- Keep both synthetic records available for the next owner moderation checks. Nothing in these screenshots authorizes press-kit release or automatic sending.
+
+## Remaining phone checks
+
+Live owner inbox retrieval is now verified by Brian's Android screenshots above. A full signed-in browser form submission and owner status/filter/delete interactions remain unverified. Authenticated submission/privacy was tested through the live API, while moderation handlers passed automated tests. Next, Brian can tap Mark reviewed on APP TEST - signed-in API, then Refresh press kit requests and confirm Status: reviewed. After that, the retained synthetic records can be used for the remaining filter and confirmed-delete checks; booking also supports Mark contacted. Status changes never send the kit. No new authorization or Firebase access setup is required.
 
 The optional local Playwright smoke script could not launch because the installed browser executable was missing; cloud-browser checks and the independent live API test above supplied the stated verification. The smoke script's cleanup now supplies the same approved app Origin/Referer headers used by successful API cleanup.
 
@@ -71,7 +80,7 @@ Storage uses the existing healthy Stickyfrog-Frogography Supabase project `jwatf
 - Existing Firebase module was compared against the previous main source: identical apart from booking mount hooks and the owner inbox shortcut. Existing Suggestion Box, Frogography and analytics logic is preserved.
 - Post-change advisor findings: expected informational notices for the two server-only tables having RLS and no client policies; pre-existing warnings for public.rls_auto_enable() remain unchanged. Reference: https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable. No new security-definer function was created.
 
-## Remaining signed-in owner UI check
+## Earlier signed-in owner UI checklist — retrieval now verified above
 
 Public form submission and backend privacy checks are verified. The isolated browser is signed out; do not claim a live authenticated owner booking list/status/delete interaction until Brian confirms it. In Brian's signed-in Android app: refresh the app, open Owner Control Center → Private Booking Inbox → Refresh booking requests. It should show `APP TEST - no event`. Then verify Mark contacted, Archive/Reopen and confirmed Delete using that synthetic record. The same owner identity and membership verification pattern as working Frogography is used, with an additional exact-owner-UID check. No new Firebase access setup is required.
 
