@@ -292,7 +292,19 @@ function mountSuggestions(){
  batch.set(doc(db,'suggestionCooldowns',user.uid),{lastSubmittedAt:serverTimestamp(),suggestionId:ref.id});
  await batch.commit();
  f.reset();status.textContent='Suggestion received. Thank you!';
- }catch(err){status.textContent=err.code==='permission-denied'?'Submission not permitted. Wait at least 60 seconds before retrying.':'Unable to send suggestion. Please try again.';}
+ }catch(err){
+ const code=String(err?.code||'unknown');
+ console.warn('Suggestion submission failed:',code);
+ if(code==='permission-denied'){
+   let remaining=0;
+   try{
+     const cooldown=await getDocFromServer(doc(db,'suggestionCooldowns',user.uid));
+     const last=cooldown.exists()?cooldown.data().lastSubmittedAt:null;
+     if(last&&typeof last.toMillis==='function')remaining=Math.ceil((last.toMillis()+60000-Date.now())/1000);
+   }catch(readErr){console.warn('Suggestion cooldown lookup failed:',String(readErr?.code||'unknown'));}
+   status.textContent=remaining>0?'Please wait about '+remaining+' seconds before retrying.':'Firebase rejected the submission (permission-denied). No suggestion was saved. Please report this error.';
+ }else{status.textContent='Unable to send suggestion ('+code+'). Please try again.';}
+ }
  finally{send.disabled=!auth.currentUser;}
  };
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
