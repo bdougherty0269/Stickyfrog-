@@ -35,9 +35,19 @@ Brian supplied seven Android screenshots showing the Owner Control Center shortc
 
 Brian supplied screenshots of the same synthetic booking reference `76b0c50e-2ab3-4a9e-82c8-51f5e04250e6` changing from new (12:15 PM) to contacted (12:18 PM), then archived (12:19 PM). This verifies live owner Mark contacted and Archive updates and their displayed results. The record retains the same synthetic contact and original received timestamp. Reopen and Delete are visible but were not demonstrated. These are booking screenshots; they do not verify press-kit Mark reviewed or any other press-kit moderation action. No outgoing email or actual booking is shown.
 
-## Remaining phone checks
+## Android press-kit moderation verified; Brian reports working — December 6, 2026, 12:21 PM EST
 
-Live owner inbox retrieval is now verified by Brian's Android screenshots above. A full signed-in press-kit browser form submission, press-kit status/filter/delete interactions, and booking Reopen/filter/Delete interactions remain unverified. Booking Mark contacted and Archive are verified above. Authenticated submission/privacy was tested through the live API, while moderation handlers passed automated tests. Next, Brian can tap Mark reviewed on APP TEST - signed-in API, then Refresh press kit requests and confirm Status: reviewed. After that, the retained synthetic records can be used for the remaining filter and confirmed-delete checks; booking Mark contacted and Archive have now been verified. Status changes never send the kit. No new authorization or Firebase access setup is required.
+Brian said "Everything seems to be working" and supplied screenshots showing the retained press-kit test reference `d6c9774c-ebeb-4b57-999f-d102d4de7173` with Status: reviewed and then Status: archived. This verifies live owner Mark reviewed and Archive actions and their displayed results, following the earlier successful inbox retrieval. The same synthetic organization, reason and received timestamp remain visible.
+
+A screenshot also shows the Mark sent manually confirmation: "Have you already sent the press kit yourself? This only marks the request as sent; it does not send or release anything." This verifies the prompt is displayed; no screenshot establishes a persisted sent status. Reopen, Decline and Delete controls are visible, but those actions and filtered results are not demonstrated. Brian's general report of success is recorded as user acceptance, not independent evidence for each unseen action.
+
+Core booking and press-kit request flows are working based on live API/security tests, owner inbox retrieval, tested moderation actions and Brian's acceptance. No repair blocker is open. Do not restart testing or require repeated demonstrations of every control without a new failure. The unobserved UI branches below are optional follow-ups. Leave the retained synthetic records archived unless Brian requests cleanup.
+
+The kit remains unreleased pending collaborative development and Brian's explicit release approval. The manual-sent prompt is not release authorization. No real kit delivery or outgoing email is shown.
+
+## Optional checks not yet demonstrated
+
+Verified on Brian's Android app: both private inboxes load; booking Mark contacted and Archive work; press-kit Mark reviewed and Archive work; the manual-sent confirmation appears. Not demonstrated in the supplied screenshots: a full signed-in press-kit form submission, persisted sent or declined status, filtered results, Reopen and Delete. API submission/privacy and handler validation/moderation tests already passed. These are optional additional UI checks, not an open repair or a reason to request Firebase access again. The current user-visible setup is accepted as working; the next creative step can be developing the kit together while keeping it unpublished.
 
 The optional local Playwright smoke script could not launch because the installed browser executable was missing; cloud-browser checks and the independent live API test above supplied the stated verification. The smoke script's cleanup now supplies the same approved app Origin/Referer headers used by successful API cleanup.
 
