@@ -1,0 +1,28 @@
+name: Firebase publish permission check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/firebase-publish-permissions.yml']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          workload_identity_provider: projects/982422879323/locations/global/workloadIdentityPools/stickyfrog-github/providers/github-actions
+          service_account: stickyfrog-github-deploy@stickyfrog-official.iam.gserviceaccount.com
+          token_format: access_token
+      - name: Check permissions without publishing
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST -H "Authorization: Bearer $ACCESS_TOKEN" -H 'Content-Type: application/json' -d '{"permissions":["firebaserules.rulesets.create","firebaserules.releases.update","firebaserules.releases.get"]}' https://cloudresourcemanager.googleapis.com/v1/projects/stickyfrog-official:testIamPermissions > permissions.json
+          jq . permissions.json
+          jq -e '(.permissions // []) | index("firebaserules.rulesets.create") != null and index("firebaserules.releases.update") != null' permissions.json
