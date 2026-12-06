@@ -31,9 +31,13 @@ Brian supplied seven Android screenshots showing the Owner Control Center shortc
 - This verifies live authenticated owner list retrieval and rendering for both inboxes. The screenshots do not show any status change, filtered result, outgoing email or deletion. Do not mark those checks complete yet.
 - Keep both synthetic records available for the next owner moderation checks. Nothing in these screenshots authorizes press-kit release or automatic sending.
 
+## Android booking status updates verified — December 6, 2026, 12:18–12:19 PM EST
+
+Brian supplied screenshots of the same synthetic booking reference `76b0c50e-2ab3-4a9e-82c8-51f5e04250e6` changing from new (12:15 PM) to contacted (12:18 PM), then archived (12:19 PM). This verifies live owner Mark contacted and Archive updates and their displayed results. The record retains the same synthetic contact and original received timestamp. Reopen and Delete are visible but were not demonstrated. These are booking screenshots; they do not verify press-kit Mark reviewed or any other press-kit moderation action. No outgoing email or actual booking is shown.
+
 ## Remaining phone checks
 
-Live owner inbox retrieval is now verified by Brian's Android screenshots above. A full signed-in browser form submission and owner status/filter/delete interactions remain unverified. Authenticated submission/privacy was tested through the live API, while moderation handlers passed automated tests. Next, Brian can tap Mark reviewed on APP TEST - signed-in API, then Refresh press kit requests and confirm Status: reviewed. After that, the retained synthetic records can be used for the remaining filter and confirmed-delete checks; booking also supports Mark contacted. Status changes never send the kit. No new authorization or Firebase access setup is required.
+Live owner inbox retrieval is now verified by Brian's Android screenshots above. A full signed-in press-kit browser form submission, press-kit status/filter/delete interactions, and booking Reopen/filter/Delete interactions remain unverified. Booking Mark contacted and Archive are verified above. Authenticated submission/privacy was tested through the live API, while moderation handlers passed automated tests. Next, Brian can tap Mark reviewed on APP TEST - signed-in API, then Refresh press kit requests and confirm Status: reviewed. After that, the retained synthetic records can be used for the remaining filter and confirmed-delete checks; booking Mark contacted and Archive have now been verified. Status changes never send the kit. No new authorization or Firebase access setup is required.
 
 The optional local Playwright smoke script could not launch because the installed browser executable was missing; cloud-browser checks and the independent live API test above supplied the stated verification. The smoke script's cleanup now supplies the same approved app Origin/Referer headers used by successful API cleanup.
 
