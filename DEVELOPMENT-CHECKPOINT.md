@@ -1,3 +1,25 @@
+# Frog Live deployment checkpoint — December 6, 2026
+
+Verified recovery in this session: branch `frog-live-dec6` at `cd91efc91688953ae9d28fb97b866c60f06e63eb`; matching remote CI run `47680349707` succeeded. The earlier migration was already applied as `20261206173839_frog_live_private_checkins`; no existing events or check-ins were present. Both tables have RLS, no anon/authenticated grants, and service-role CRUD. All four RPCs are security invoker, callable only by service_role.
+
+All 27 local handler/DOM tests passed again. Corrected a persistent "Loading shows…" placeholder and added coverage. Applied a follow-up migration that evaluates the server clock after obtaining the event lock so waiting requests cannot reuse an old check-in window. Rolled-back SQL integration checks passed for private drafts, publish/enable, duplicate-safe check-ins, consent, exact 101 attendance count, 100+1 pagination, owner count, close/end-time/cancel blocking and cascade deletion. No synthetic rows remain from these checks.
+
+Deployed `frog-live` Edge Function v1 (`0462181f-64a8-4b0c-9b25-6eff5394a451`), active. It validates Firebase RS256 tokens itself, rejects anonymous providers, and requires the exact owner UID plus a live owner membership read for private controls. Function SHA256: `6aff8b88811796c95b3ab9cf297ee7c74641408ed89f3cfb5fadd89157ace975`.
+
+Live HTTP verification passed using a temporary ordinary Firebase email/password account: public shows expose no attendee data or counts; every personal/owner action rejects signed-out requests; a signed-in fan cannot manage shows/read attendance; consent is mandatory; identity comes from the token despite a spoofed body UID; successful check-in and identical retry return the same receipt and one personal record; a tampered token is rejected; undo removes only the caller's check-in; direct REST reads are denied. The account and check-in were removed in cleanup. Synthetic event `57d9ac02-6c29-4d23-aacf-7316f5951ec4` was then removed; database counts returned to zero events/zero check-ins.
+
+Remote implementation checkpoint: `a37080fc7479d26d471ced0ccc4582ae342e8782`, CI `47684406898` passed. PR #3: https://github.com/bdougherty0269/Stickyfrog-/pull/3. Follow-up clock migration applied as `20261206181530_frog_live_checkin_clock_after_lock`. Local Playwright cannot launch because the Chromium executable is missing behind its installed wrapper; use the cloud browser to verify the published page.
+
+Still pending: publication to main/Pages, published-byte and browser verification. Signed-in owner UI has DOM/database coverage and exact-owner-UID verification, but Brian's actual owner session is not available in the isolated browser. No paid services or automatic rewards introduced; press kit stays on hold.
+
+## Earlier prepared milestone
+
+Brian authorized building signed-in show check-ins with an owner-only count and fan list. Rewards remain manually chosen and fulfilled. Press-kit creation and release remain on hold pending song samples, updated photos and Brian resuming that work.
+
+Prepared on branch `frog-live-dec6`: owner show drafts/publishing and enable/close/cancel controls, public show list, signed-in voluntary check-in/undo, private paginated owner fan list and exact counts, duplicate-safe server check-in RPC and service-only tables. Check-in opens two hours before the show and closes at the owner's chosen time, only while enabled. One account counts once per show; no GPS, ticket inventory, automated reward or public fan list is added. Check-ins are self-reported and are not proof of paid admission.
+
+All 27 local test groups pass: 10 Frog Live handler/security groups, five DOM interaction groups, and the 12 existing booking/press-kit groups. All app scripts parse. Database migration, function deployment, live API checks and Pages publication are still pending at this milestone. Main app behavior is unchanged until the tested feature is published.
+
 # Press kit requests — deployed and verified December 6, 2026
 
 Brian requests that Book the Band stay open without an account, while press kit requests require sign-in and are fulfilled only at his discretion. The kit itself remains on hold pending collaborative development and explicit release approval.
