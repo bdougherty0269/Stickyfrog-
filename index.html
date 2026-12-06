@@ -26,7 +26,7 @@ const frog=`<img class="heroart" src="data:image/webp;base64,UklGRgrXAwBXRUJQVlA
 try {
 const {initializeApp}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
 const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
-const {getFirestore,runTransaction,doc,getDocFromServer,collection,getDocsFromServer,setDoc,addDoc,deleteDoc,serverTimestamp,query,orderBy,limit,onSnapshot}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+const {getFirestore,writeBatch,updateDoc,runTransaction,doc,getDocFromServer,collection,getDocsFromServer,setDoc,addDoc,deleteDoc,serverTimestamp,query,orderBy,limit,onSnapshot}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
 const app=initializeApp({apiKey:"AIzaSyDjvMN8gd2G8Sd1Byi2QI8zbDhytOvEh6U",authDomain:"stickyfrog-official.firebaseapp.com",projectId:"stickyfrog-official",storageBucket:"stickyfrog-official.firebasestorage.app",messagingSenderId:"982422879323",appId:"1:982422879323:web:4ef0ed77966cf30010d37e"});
 const auth=getAuth(app),db=getFirestore(app);let state='loading',generation=0,stopMember=null;
 const ownerId='2V2DxbSincUBocSmgZHndQIHXd82';
@@ -280,7 +280,22 @@ function mountSuggestions(){
  // Keep submission disabled until private database rules and rate limits are verified.
  send.disabled=true;status.textContent=auth.currentUser?'Submissions are not enabled yet.':'Sign in to submit once the Suggestion Box opens.';
  if(!auth.currentUser){const login=document.createElement('button');login.textContent='Sign in';login.onclick=()=>{dialog.close();go('login');};dialog.append(login);}
- f.onsubmit=e=>e.preventDefault();
+ f.onsubmit=async e=>{
+ e.preventDefault();
+ if(send.disabled||!auth.currentUser)return;
+ const user=auth.currentUser,category=f.elements.category.value,message=f.elements.message.value.trim();
+ if(!category||!message||message.length>1000)return;
+ send.disabled=true;status.textContent='Sending suggestion…';
+ try{
+ const ref=doc(collection(db,'suggestions'));
+ const batch=writeBatch(db);
+ batch.set(ref,{uid:user.uid,category,message,createdAt:serverTimestamp(),status:'new'});
+ batch.set(doc(db,'suggestionCooldowns',user.uid),{lastSubmittedAt:serverTimestamp(),suggestionId:ref.id});
+ await batch.commit();
+ f.reset();status.textContent='Suggestion received. Thank you!';
+ }catch(err){status.textContent=err.code==='permission-denied'?'Submission not permitted. Wait at least 60 seconds before retrying.':'Unable to send suggestion. Please try again.';}
+ finally{send.disabled=!auth.currentUser;}
+ };
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
  };
 }
@@ -293,7 +308,7 @@ function mountSuggestionInbox(){
  const filter=panel.querySelector('select'),refresh=panel.querySelector('button'),status=panel.querySelector('[role=status]'),list=panel.querySelector('div');
  let records=[],busy=false;
  const active=()=>authorized()&&location.hash==='#admin'&&panel.isConnected;
- function draw(){list.replaceChildren();if(!active())return;const shown=records.filter(x=>!filter.value||x.data.category===filter.value);status.textContent=shown.length+' suggestions shown (latest 100).';for(const item of shown){const card=document.createElement('article');card.className='panel';const d=item.data;for(const value of [d.category,d.message,'Status: '+(d.status||'new'),d.createdAt?.toDate?.().toLocaleString()||'']){const p=document.createElement('p');p.textContent=String(value||'');card.append(p);}for(const action of ['reviewed','saved','delete']){const b=document.createElement('button');b.type='button';b.textContent=action==='delete'?'Delete':action==='saved'?'Save idea':'Mark reviewed';b.onclick=async()=>{if(!active()||busy)return;if(action==='delete'&&!confirm('Permanently delete this suggestion?'))return;busy=true;b.disabled=true;try{const ref=doc(db,'suggestions',item.id);if(action==='delete')await deleteDoc(ref);else await setDoc(ref,{status:action},{merge:true});}catch(e){if(active())status.textContent='Unable to update suggestion. Check database permissions.';busy=false;b.disabled=false;return;}busy=false;await load();};card.append(b);}list.append(card);}}
+ function draw(){list.replaceChildren();if(!active())return;const shown=records.filter(x=>!filter.value||x.data.category===filter.value);status.textContent=shown.length+' suggestions shown (latest 100).';for(const item of shown){const card=document.createElement('article');card.className='panel';const d=item.data;for(const value of [d.category,d.message,'Status: '+(d.status||'new'),d.createdAt?.toDate?.().toLocaleString()||'']){const p=document.createElement('p');p.textContent=String(value||'');card.append(p);}for(const action of ['reviewed','saved','delete']){const b=document.createElement('button');b.type='button';b.textContent=action==='delete'?'Delete':action==='saved'?'Save idea':'Mark reviewed';b.onclick=async()=>{if(!active()||busy)return;if(action==='delete'&&!confirm('Permanently delete this suggestion?'))return;busy=true;b.disabled=true;try{const ref=doc(db,'suggestions',item.id);if(action==='delete')await deleteDoc(ref);else await updateDoc(ref,{status:action});}catch(e){if(active())status.textContent='Unable to update suggestion. Check database permissions.';busy=false;b.disabled=false;return;}busy=false;await load();};card.append(b);}list.append(card);}}
  async function load(){if(!active()||busy)return;busy=true;refresh.disabled=true;list.replaceChildren();records=[];status.textContent='Loading private suggestions…';try{const snap=await getDocsFromServer(query(collection(db,'suggestions'),orderBy('createdAt','desc'),limit(100)));if(!active())return;records=snap.docs.map(x=>({id:x.id,data:x.data()}));draw();}catch(e){if(active())status.textContent='Inbox unavailable. Secure database rules must be configured.';}finally{busy=false;refresh.disabled=false;}}
  filter.onchange=()=>{if(!busy&&records.length)draw();};refresh.onclick=load;form.parentElement.insertBefore(panel,form);status.textContent='Select Refresh suggestions after secure storage is configured.';
 }
