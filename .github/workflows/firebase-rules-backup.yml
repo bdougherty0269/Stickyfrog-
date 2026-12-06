@@ -1,0 +1,39 @@
+name: Firebase rules backup
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/firebase-rules-backup.yml']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          workload_identity_provider: projects/982422879323/locations/global/workloadIdentityPools/stickyfrog-github/providers/github-actions
+          service_account: stickyfrog-github-deploy@stickyfrog-official.iam.gserviceaccount.com
+          token_format: access_token
+      - name: Retrieve deployed Firestore rules
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          mkdir backup
+          base=https://firebaserules.googleapis.com/v1
+          curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$base/projects/stickyfrog-official/releases/cloud.firestore" > backup/release.json
+          ruleset=$(jq -er '.rulesetName' backup/release.json)
+          curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" "$base/$ruleset" > backup/ruleset.json
+          jq -e '.source.files | length > 0' backup/ruleset.json >/dev/null
+          python -c 'import json,pathlib; p=pathlib.Path("backup"); files=json.loads((p/"ruleset.json").read_text())["source"]["files"]; [(p/("source-"+str(i)+".rules")).write_text(f["content"]) for i,f in enumerate(files)]'
+          sha256sum backup/* > backup/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stickyfrog-firestore-rules-backup
+          path: backup/
+          retention-days: 90
+          if-no-files-found: error
