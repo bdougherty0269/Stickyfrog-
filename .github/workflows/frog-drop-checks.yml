@@ -1,0 +1,22 @@
+name: Frog Drop privacy and reward lifecycle
+on:
+  push:
+    branches: [main, frog-drop-dec6]
+    paths: ['frog-drop.js', 'index.html', 'supabase/functions/frog-drop/**', 'supabase/migrations/*frog_drop*', 'tests/frog-drop*', '.github/workflows/frog-drop-checks.yml']
+  pull_request:
+    paths: ['frog-drop.js', 'index.html', 'supabase/functions/frog-drop/**', 'tests/frog-drop*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check frog-drop.js
+      - run: npm ci --prefix tests/dom --ignore-scripts
+      - run: node --test tests/*-handler.test.mjs
+      - run: node --test tests/frog-live-ui.test.cjs tests/frog-drop-ui.test.cjs
