@@ -1,0 +1,46 @@
+// Insert inside match /databases/{database}/documents.
+// Replace existing suggestions match; preserve all unrelated rules.
+match /suggestions/{suggestionId} {
+  function cooldownPath() {
+    return /databases/$(database)/documents/suggestionCooldowns/$(request.auth.uid);
+  }
+  allow read, delete: if isOwner();
+  allow update: if isOwner()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+    && request.resource.data.status in ['new','reviewed','saved'];
+  allow create: if request.auth != null
+    && request.resource.data.keys().hasAll(['uid','category','message','createdAt','status'])
+    && request.resource.data.keys().hasOnly(['uid','category','message','createdAt','status'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.category in ['App features','Music and song requests','Shows and events','Merchandise','VIP and rewards','Report a problem','Other']
+    && request.resource.data.message is string
+    && request.resource.data.message.size() > 0
+    && request.resource.data.message.size() <= 1000
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.status == 'new'
+    && getAfter(cooldownPath()).data.lastSubmittedAt == request.time
+    && getAfter(cooldownPath()).data.suggestionId == suggestionId
+    && (!exists(cooldownPath()) ||
+      get(cooldownPath()).data.lastSubmittedAt + duration.value(60,'s') <= request.time);
+}
+match /suggestionCooldowns/{uid} {
+  function validCooldown() {
+    let d = request.resource.data;
+    let p = /databases/$(database)/documents/suggestions/$(d.suggestionId);
+    return request.auth != null && request.auth.uid == uid
+      && d.keys().hasAll(['lastSubmittedAt','suggestionId'])
+      && d.keys().hasOnly(['lastSubmittedAt','suggestionId'])
+      && d.lastSubmittedAt == request.time
+      && d.suggestionId is string
+      && d.suggestionId.matches('^[A-Za-z0-9]{20}$')
+      && !exists(p)
+      && getAfter(p).data.uid == uid
+      && getAfter(p).data.createdAt == request.time;
+  }
+  allow get: if request.auth != null && request.auth.uid == uid;
+  allow list, delete: if false;
+  allow create: if validCooldown();
+  allow update: if validCooldown()
+    && resource.data.lastSubmittedAt + duration.value(60,'s') <= request.time;
+}
+

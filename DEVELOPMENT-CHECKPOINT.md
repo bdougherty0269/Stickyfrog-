@@ -1,12 +1,21 @@
-# Stickyfrog development checkpoint — 2026-12-04
+# Stickyfrog recovery checkpoint — December 6, 2026
 
-## Frogography
-Verified live Supabase edge function `frogography-auth` version 2: validates Firebase JWT and membership for uploads; other actions return verified:true without gallery operations.
-Verified default-branch index.html blob b07158a7c8b4ad095f62b4047afb7d984af2ea00: upload uses edge function, gallery reads and moderation patches still use direct REST.
-Verified frogography_photos schema: id UUID, uploader_uid, uploader_name, file_path, description, created_at, approved, protected.
+## Verified evidence
 
-## Next actions
-Inspect current owner identity check, storage policies and full gallery implementation. Add secure owner-only list, preview, approval, protection and removal routes, preserving upload and public approved-only access. Route frontend owner controls through these endpoints. Test unauthorized access, protected-photo behavior and authenticated owner workflow before declaring fixed. Preserve existing photos and other features; no paid services.
+- Main before this repair: `6078cf886359c39fe2dd555b9834e68ffad73923`.
+- Inbox diagnostics were deployed successfully by Pages run `47666386596`.
+- Suggestion rules publication passed in run `47624243996`, including emulator security checks and release verification.
+- Read-only run `47652743283` confirmed the live suggestion fragment exactly matches the tested fragment. Full live rules SHA256: `6fbb07c306772b178d9f001899fc3231556056fcd401447ba3d308b22978a9b9`.
+- The prepublication backup contains owner UID `2V2Dxb5incUBocSmgZHndQIHXd82`; the application authenticates its owner using `2V2DxbSincUBocSmgZHndQIHXd82`. The differing character is digit 5 versus capital S.
+- Earlier emulator checks replaced the owner UID with a synthetic test owner, so they did not validate this production identity mismatch.
+- The live owner page loads, but the isolated test browser has no signed-in owner session. Authenticated end-to-end testing remains outstanding.
 
-## Status
-No application code or database changes made during this checkpoint. Live gallery remains unverified. Update this document after each meaningful change and record commit/deployment/test evidence.
+## Current repair
+
+Added a guarded workflow that retrieves current production rules, requires the verified baseline hash, backs up the entire ruleset, and prepares exactly one character of change to align the rules owner with the application owner. It reproduces the original inbox denial using the actual application UID, then tests owner query and moderation, rejected fan/anonymous/misspelled-owner access, fan and owner atomic submissions, cooldown enforcement, and existing Bathroom Wall, members, Frog Watch, and Frog Pit permissions. Publication occurs only after all checks pass and after confirming production has not changed during testing.
+
+## Pending verification
+
+The new owner repair workflow has not run at this checkpoint. Do not claim the correction is published until its publication step succeeds. After publication, record its run, verify the stored rules match the tested candidate, and ask Brian to refresh the inbox and test a suggestion from his signed-in app. The owner mismatch explains an owner read denial; the previously reported submission failure still requires an authenticated live retest.
+
+No app UI changes, paid services, or production data edits are part of this repair. Existing Frogography work is preserved.
