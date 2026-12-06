@@ -1,3 +1,15 @@
+# VIP and member management shortcuts — published December 6, 2026
+
+Recovered Brian's latest request after a chat reset: a button leading to the controls for upgrading an existing free account to VIP or Band Member. Implementation was already committed on main as `4266afb7f24c496282f16b46ce24db473f39453f` (Add administrator shortcuts to VIP and member management); no duplicate app edit was needed.
+
+The administrator-only “👑 Manage VIP & Members” button mounts on Home and Membership, and appears at the top of Stickyfrog Control Center. It navigates to the existing management heading, scrolls it into view and focuses it. Existing authorization checks protect the shortcut and controls. Membership changes still use the existing confirmed Save membership action. No person's role was changed during recovery verification.
+
+GitHub Pages run `47717185082` completed successfully for the implementation commit. Frog Live check-in privacy/validation run `47717185649` and Frog Drop privacy/reward lifecycle run `47717185589` also succeeded. Independent HTTP fetch of the live app returned 200 with the new shortcut function and button text present (2520921 bytes; SHA256 `9ba0bdda6c8efaa61290bc7c9351acda90f5efac6c9510f79d6cf72669a4fed2`). Cloud browser verified Home and Membership render normally while signed out and the administrator-only shortcut is absent there.
+
+Remaining user acceptance check: Brian's signed-in Android app should show Manage VIP & Members on Home and Membership. Tap it, choose an existing membership record → Edit membership → VIP or Band Member → Save membership. Free accounts without a membership record still require their Firebase Authentication UID in the existing form. The isolated browser did not use Brian's account or perform a live role change; do not claim that authenticated click/save path was exercised. Preserve Stickyfrog identity wording and press-kit release hold. No security rules, production member data, paid services or app source changed during this recovery check.
+
+---
+
 # Stickyfrog identity and administration wording — December 6, 2026
 
 Brian clarified: "I don't want to be listed as the owner of Stickyfrog, Stickyfrog is the owner." Use Stickyfrog as the app and band identity in fan-facing rewards, booking, press-kit requests, show check-ins, suggestions, gallery moderation and activity consent. The private hub is Stickyfrog Control Center. Its protected account displays Stickyfrog and the role Administrator; public posts no longer append Owner. Preserve Brian's musician identity wherever it is part of band content.
