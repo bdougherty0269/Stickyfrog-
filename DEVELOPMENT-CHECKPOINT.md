@@ -1,6 +1,6 @@
-# Stickyfrog recovery checkpoint — Book the Band and press kit implementation
+# Stickyfrog recovery checkpoint — Book the Band and press kit published
 
-## New feature implementation — December 6, 2026
+## Published feature — December 6, 2026
 
 Book the Band is implemented with account-free private request submission, full-band/Bare Bones selection, preferred date/time, venue/location, budget/details and contact consent. The owner-only Booking Inbox supports status filters, Mark contacted, Archive, Reopen, Reply by email (opens the owner's email app; no automatic sending), and confirmed Delete. A downloadable one-page PDF press kit contains official app artwork, the current stage lineup, band overview, both performance formats, and a booking link/QR code.
 
@@ -12,12 +12,28 @@ Storage uses the existing healthy Stickyfrog-Frogography Supabase project `jwatf
 - Rolled-back service-role SQL checks passed: successful insert, identical replay, cooldown rejection and exactly one stored row.
 - Verified anon/authenticated cannot read the private table, public cannot execute the intake RPC, and table RLS is enabled.
 - Live HTTP checks passed: public submission, identical retry without duplication, server cooldown, private action denial, forged owner token rejection, and denied direct REST table reads.
-- One clearly labeled synthetic request is retained for Brian's signed-in owner UI check: `d917aacb-6e23-430a-8b78-1da541c7edbf`, venue `AUTOMATED TEST - no event`, contact email at `example.invalid`. It represents no real event and no email was sent.
+- The initial API-only synthetic request `d917aacb-6e23-430a-8b78-1da541c7edbf` was removed after verification. The subsequent UI test below is retained for Brian's owner inbox check.
 - All inline application scripts parse. PDF rendered and visually inspected after font embedding and image optimization.
 
-## Next verification
+## Published and verified evidence
 
-Confirm GitHub Pages deployment of the new frontend assets and booking CI checks, then inspect the live public form and press kit links. The isolated browser is signed out, so Brian's signed-in Android app must verify the new private Booking Inbox. Do not claim a live owner booking list/status/delete interaction until observed. Keep the existing Suggestion Box and Frogography functionality intact. No paid services or automatic outgoing messages.
+- Feature commit: `a6596d62544070a4a300d0a11a06399caba47bd3`.
+- GitHub Pages deployment run `47672813216`: success.
+- Booking validation/privacy CI run `47672813939`: success.
+- Supabase migration: `20261206161852_private_booking_requests_and_atomic_limits`; booking function version 1 is active.
+- Browser verified the published public form and submitted it without an account. It displayed `Booking request received!` with reference `76b0c50e-2ab3-4a9e-82c8-51f5e04250e6`. SQL independently confirmed that exact request is saved as new.
+- Retained owner test: venue `APP TEST - no event`, contact `APP TEST - safe to delete`, email `booking-ui-check@example.invalid`, event date June 12, 2027. This is synthetic; no actual booking or outgoing email.
+- Live public form: https://bdougherty0269.github.io/Stickyfrog-/?v=a6596d6#booking
+- Live press page: https://bdougherty0269.github.io/Stickyfrog-/?v=a6596d6#press
+- Live PDF: https://bdougherty0269.github.io/Stickyfrog-/Stickyfrog-Press-Kit.pdf. HTTP 200, 646510 bytes; downloaded bytes match the visually checked source SHA256 `a69e0b9adccd54afe5304233c1ac260a80203401059e19a6b98f6dac6e4cdde8`.
+- Existing Firebase module was compared against the previous main source: identical apart from booking mount hooks and the owner inbox shortcut. Existing Suggestion Box, Frogography and analytics logic is preserved.
+- Post-change advisor findings: expected informational notices for the two server-only tables having RLS and no client policies; pre-existing warnings for public.rls_auto_enable() remain unchanged. Reference: https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable. No new security-definer function was created.
+
+## Remaining signed-in owner UI check
+
+Public form submission and backend privacy checks are verified. The isolated browser is signed out; do not claim a live authenticated owner booking list/status/delete interaction until Brian confirms it. In Brian's signed-in Android app: refresh the app, open Owner Control Center → Private Booking Inbox → Refresh booking requests. It should show `APP TEST - no event`. Then verify Mark contacted, Archive/Reopen and confirmed Delete using that synthetic record. The same owner identity and membership verification pattern as working Frogography is used, with an additional exact-owner-UID check. No new Firebase access setup is required.
+
+No paid services, automatic emails, booking confirmations or charges were introduced. Booking requests do not reserve dates.
 
 ## Completed Suggestion Box checkpoint (retained)
 
