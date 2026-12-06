@@ -1,3 +1,27 @@
+# Frog Live — publication verified December 6, 2026
+
+This is the latest checkpoint and supersedes the earlier pending-publication notes below. On recovery, main already contained the Frog Live implementation; the earlier conversational recap that it was unimplemented was stale. No application behavior was changed during this verification.
+
+## Verified in this session
+
+- Main implementation: `20107a5184a3d2f92c35256559b70d99eb0334a7` (Publish Frog Live show management and private check-ins).
+- GitHub Pages run `47684645159` completed successfully for that exact commit: https://github.com/bdougherty0269/Stickyfrog-/actions/runs/47684645159.
+- Frog Live privacy/validation CI run `47684646129` completed successfully for the same commit: https://github.com/bdougherty0269/Stickyfrog-/actions/runs/47684646129. This covers the handler/security tests, existing booking/press-kit tests and Frog Live DOM tests. Existing successful tests were not rerun without a code change.
+- Independently fetched published `index.html` and `frog-live.js`: HTTP 200 and byte-for-byte matches with main. SHA256 respectively `76e8e2ac714cee177302fe21d808666cbe163357428e12c68d79f90f6ab6c176` and `1812d6a406971060ef31fa4b8dcdfa80978ef3a6be5bc768725624f147753467`.
+- Cloud browser loaded https://bdougherty0269.github.io/Stickyfrog-/?v=20107a5#live and displayed Frog Live — Show Check-in, the private-sharing explanation, Sign in to check in, Create free account and Refresh shows. Initial load and a manual Refresh shows both completed with “No shows have been announced yet. Check back soon.” Controls were re-enabled after loading.
+- Public `Stickyfrog-Press-Kit.pdf` still returns HTTP 404; the press-kit hold remains in force.
+- No test events, check-ins, accounts or other production records were created or removed during this verification.
+
+## Current feature and next check
+
+Frog Live is published, including owner show drafts/publishing, enabled check-in windows, voluntary signed-in fan check-in/undo and private owner counts/fan lists. Earlier backend deployment, database and signed-in fan API evidence is retained below. One account counts once per show. Rewards remain manual; check-in does not prove admission.
+
+Remaining live UI check: in Brian's signed-in Android app, open Owner Control Center → Frog Live — Shows & Check-ins and verify the private show form/list loads. His owner session is not available in the isolated browser, so no live owner UI interaction is claimed in this session. Owner rendering, draft creation and attendance display have DOM coverage; server ownership and storage have the existing handler/database coverage. Do not restart Firebase access setup or repeat completed backend tests without a new failure.
+
+No new event details were supplied, so no real show was announced. Press-kit creation/release remain on hold pending song samples, updated photos and Brian resuming that work. No new paid services or automatic rewards were introduced.
+
+---
+
 # Frog Live deployment checkpoint — December 6, 2026
 
 Verified recovery in this session: branch `frog-live-dec6` at `cd91efc91688953ae9d28fb97b866c60f06e63eb`; matching remote CI run `47680349707` succeeded. The earlier migration was already applied as `20261206173839_frog_live_private_checkins`; no existing events or check-ins were present. Both tables have RLS, no anon/authenticated grants, and service-role CRUD. All four RPCs are security invoker, callable only by service_role.
