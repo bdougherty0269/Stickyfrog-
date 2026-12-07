@@ -1,3 +1,13 @@
+# Evan recovery — Brian reports success, December 7, 2026
+
+After receiving the verified updated sign-in link and password-recovery instructions, Brian said, "It worked 😁🤘". Record this as user acceptance that the recovery/sign-in step worked. No additional credential, screenshot or backend inspection was supplied in this turn.
+
+Next: Brian opens Manage VIP & Members in his administrator account, selects Refresh accounts and searches Evan's previously supplied email. If Evan appears, Edit membership → VIP → Save membership. Do not claim Evan is already listed or has VIP access until Brian confirms those separate steps. If absent, use Evan's private Your account → Refresh account listing result and displayed safe error code. Do not restart password recovery or repeat sign-out instructions without a new failure.
+
+No code, Firebase rules, membership role or production account record changed in this checkpoint update. Preserve working features, private identities, Stickyfrog wording, the press-kit hold and no additional costs.
+
+---
+
 # Evan password recovery — publication verified December 7, 2026
 
 Recovered after Brian reported another chat reset. Frontend update `62b2f761af4cb757927d7ca6a2210a601b52d13b` is already published; no duplicate app implementation or Firebase deployment was needed.
