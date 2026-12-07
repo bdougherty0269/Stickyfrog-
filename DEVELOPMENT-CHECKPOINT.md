@@ -1,3 +1,15 @@
+# Frog Drop reward save — reported failure under investigation, December 7, 2026
+
+Brian reports he chose Evan and saved a reward, but Evan could not see it. Do not mark Frog Drop owner live acceptance complete. The previously confirmed VIP/Pit repair stays closed.
+
+Read-only production inspection: project jwatfevnzgxovkxdeyvk is ACTIVE_HEALTHY; querying public.frog_drops for the latest records returned zero rows. No real reward or private draft currently exists in this table. Therefore a saved-but-unissued draft has not been established; do not tell Brian merely to issue an existing reward or create/issue one on his behalf. The current source requires explicit Save private draft followed by Issue drop; successful save should show its notice and tracker card. Owner identity checks match Frog Live in repository source. The actual save failure and feedback are not yet established.
+
+Asked Brian what appeared after tapping Save private draft: no visible change, an error, or Private draft saved. Await the result before choosing the dependent repair. No code, memberships, rewards, production rules, permissions or functions were changed during investigation. Do not create or issue real rewards while diagnosing.
+
+Project checks completed; findings concern existing public.rls_auto_enable() grants and Frogography policies, with no Frog Drop finding. Attempts to inspect logs failed because query field names were unavailable and wildcard results were restricted; those attempts supply no evidence of a save request or backend response. Repository source and existing UI/handler tests were read, not rerun or modified. Preserve privacy, manual issue/claim/handover behavior, all working features, the press-kit hold and no additional costs.
+
+---
+
 # Frog Pit sending — Brian confirms success, December 7, 2026
 
 After the verified live display-name repair and instructions to save Evan's membership Display name while retaining VIP, Brian replied: "It worked". Record this as user acceptance that Evan can now send in Frog Pit; his entry/read access was already confirmed. The real-account sending issue is closed. Do not restart password recovery, account discovery, membership upgrade or missing-name diagnosis without a new failure.
