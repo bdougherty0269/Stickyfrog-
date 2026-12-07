@@ -1,3 +1,15 @@
+# Frog Drop save feedback — live publication verified, December 7, 2026
+
+Recovered after Brian reported another chat reset. The feedback update was already merged through PR #5 as commit `54509dbc0b0568f957984a0b591262cdd6573a0a`; no duplicate product edit or deployment was necessary.
+
+Verified completed workflows for that exact commit: Pages `47766430815`, Frog Drop `47766432086`, Frog Live `47766432066`, and Account discovery and membership controls `47766432068` all succeeded. Independently fetched both live files over HTTPS (HTTP 200). Live index.html is 2,527,345 bytes, Git blob `f8a3d8fc82b09ae4aa64590011f33578af33298e`, SHA256 `4129991da6dcdfa09ecbab56580f7ab8360b279a75e0ba37d2874b65a008b018`; it requests `frog-drop.js?v=20261207-save-feedback`. Live frog-drop.js is 18,987 bytes, Git blob `b92115027dee331310814a4a7b58717eec8477e0`, SHA256 `b8e906becc36c012c6c532c522595f4202f95eb972fe66213247567a3e3042ad`. Both live Git blobs exactly match the retrieved main-branch files. The script contains the persistent status beside Save, validation and error feedback, and successful-save selection of Private drafts.
+
+Next real-account step: Brian refreshes the app, selects Evan, enters his intended reward name, and taps Save private draft once. Obtain the exact new message directly above the button. If save succeeds, verify the draft appears before the separate manually confirmed Issue drop step. The actual cause of Brian's silent Save and successful real owner save/issue remain unresolved; do not claim this diagnostic update fixes the underlying failure. Do not create or issue a reward on his behalf during diagnosis.
+
+No backend, Firebase rules, permissions, account records or rewards changed during this recovery. Preserve working features, private identities, manual rewards, the press-kit hold and no additional costs. This supersedes the pending publication step below.
+
+---
+
 # Frog Drop save feedback — prepared December 7, 2026
 
 Brian supplied screenshot 1000011134.png showing All rewards selected, 0 rewards, and the Save private draft button. He confirmed tapping Save causes no visible change and that he DID type a Reward name. Do not attribute this real-account failure to an empty name. The earlier read-only database check returned no reward records; no saved/issued reward is established.
