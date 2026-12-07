@@ -1,3 +1,15 @@
+# Membership save feedback — live publication verified, December 7, 2026
+
+Recovered after Brian reported another chat reset. The repair was already committed as `0e16cd17105994ca4264d684910516f73ea7a00b`; no duplicate product edit or Firebase deployment was necessary.
+
+Verified the exact commit's completed workflows: Pages `47759216135`, Account discovery and membership controls `47759217553`, Frog Live `47759217501`, and Frog Drop `47759217648` all succeeded. Independently fetched the live app over HTTPS: HTTP 200, 2526493 bytes, Git blob `cd1a308b3ca8a44dadd942447452f8b116541914`, SHA256 `a6d2f5e1a6c6c8899e780dc9368cdd96c73b1c2beba957d56b43a479c40f9630`. This exactly matches index.html in the committed tree. The live handler keeps the chosen account/role and reports the saved role explicitly.
+
+Next real-account acceptance: Brian opens the updated app, goes to Manage VIP & Members, selects Refresh accounts and inspects Evan's Access value. If it is VIP, the earlier Free Fan dropdown was misleading reset feedback. If it is Free Fan, Edit membership → VIP → Save membership, confirm, then verify the refreshed card says Access: VIP. Evan's actual persisted record has not been read or changed during this recovery; do not claim his upgrade is complete. Do not restart password recovery, which Brian already confirmed works.
+
+No production account, membership, Firebase rule, IAM permission, server function, or paid service changed. Preserve all working features, private identities, Stickyfrog wording, and the press-kit hold. This supersedes the pending publication step below.
+
+---
+
 # Membership save feedback — form reset identified and repaired, December 7, 2026
 
 Brian supplied screenshot 1000011127.png reporting the app only allows saving Free Fan. The screenshot shows Membership saved with cleared UID/display-name fields and the dropdown back at Free Fan. Source inspection confirms the successful administrator save handler writes the selected role, then calls form.reset(), which clears the account and returns the dropdown to Free Fan. That screenshot does not establish Evan's persisted role or a Firebase permission failure.
