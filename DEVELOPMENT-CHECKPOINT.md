@@ -1,3 +1,13 @@
+# Frog Drop live test — Brian reports success, December 7, 2026
+
+After the screenshot-confirmed private draft save and instructions to issue the intended reward from Reward tracker, confirm, and have Evan refresh My rewards, Brian replied: "Woohoo it worked". Record this as Brian's acceptance that this Frog Drop test worked. The earlier save rejection was resolved by using the ordinary reward flow without requiring a show. Do not restart the silent-save or missing-show diagnosis without a new failure.
+
+Evidence boundaries: the screenshot independently showed the app's private-draft success notice; the latest outcome is Brian's success report. His reply does not separately specify issuance, recipient viewing, claiming or physical handover, and no database inspection or assistant reward action was performed in this milestone. Do not invent those individual outcomes or mark a reward handed over.
+
+No product code, production settings, account records or rewards were changed by the assistant. Preserve private identities, manual issue/claim/handover controls, working features, the press-kit hold and no additional costs.
+
+---
+
 # Frog Drop private draft save confirmed — December 7, 2026
 
 Brian supplied Android screenshot 1000011136.png after the instruction to uncheck the in-person stage reward option. The screen explicitly shows "Private draft saved. Find it in Reward tracker and select Issue drop to send it." This confirms the authenticated owner save request succeeded and its success feedback is visible. The previous stage-reward validation rejection has a working path for an ordinary reward without a show.
