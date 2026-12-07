@@ -10,3 +10,5 @@ Read `workshop/RECOVERY-LOG.md`, `workshop/projects.json` and the relevant appli
 - Use short-lived GitHub OIDC for Firebase. Never commit generated credentials, tokens, private account records, database exports or original unpublished family artwork. Public Firebase configuration/publishable keys are not administrator credentials.
 - No new expenses, larger runners, paid backup/export plans, database branches, or billing changes without the user's approval. Do not expand IAM permissions to get past a diagnostic failure.
 - Append verified milestones, commit/run IDs, test results and remaining gaps to the recovery log. Separate source restoration from backend data recovery. A saved script is not a passed test.
+
+Stickyfrog main is protected by active ruleset 28928619. Every change, including documentation/checkpoints, must use a task branch, passing required checks and a PR. The connection cannot bypass the rule. Do not request a bypass, weaken the policy, or directly update main to avoid it.

@@ -4,11 +4,11 @@
 
 | Surface | Verified ability | Limitation |
 | --- | --- | --- |
-| GitHub connector | Read both repos, create branches/commits/PRs, merge expected heads, read CI/logs | No discovered repository-creation or settings/protection write tool; account admin is broader than connector administration |
+| GitHub connector | Read both repos, create branches/commits/PRs, merge expected heads after checks, read CI/logs and public ruleset details | No discovered repository-creation or settings/protection write tool; account admin is broader than connector administration |
 | Local Git / gh | Clone/fetch public source; Git bundle/restore | Push requires a credential; `gh` has no signed-in host. Do not copy tokens into the terminal |
 | GitHub-to-Firebase OIDC | Fresh successful exchange and current rules read; permission query returns releases.get/update and rulesets.get/create | Tested database get/list/create/update/delete and Auth user get/create/update/delete permissions were not granted; provider inspection and billing metadata return 403 |
 | Supabase connector | Read healthy project, free organization plan, function source/versions, migrations and advisor coverage | Mutation tools are exposed, but no production mutation was used as a permission probe. Full data/media restore not verified |
-| Browser fallback | Repository settings page visibly requires a separate GitHub sign-in | No signed-in settings session; protection and repository creation cannot be completed now |
+| Owner settings access | Brian created and activated Stickyfrog's ruleset from his phone browser; saved policy independently read back | Shared-browser touch handoff failed. The owner's session is separate; RigWatch setup and repository creation still require owner action |
 | Saved documents | Existing Frantic Frog originals retrieved; named checkpoint/report files can be persisted | Does not provide Git history or cloud credentials for Frantic Frog |
 | Sites | List returned no owned/editable sites | Does not establish hosting for these apps |
 | Local test tools | Git, Python, Node, Java 21, jsdom, Firebase emulators; all new local tests executed | Logical isolation on one execution host, not separate virtual machines. CI pins Node 22 |
@@ -28,4 +28,4 @@ No paid plans, new cloud projects, larger runners, hosted database branches, sub
 
 Supabase's organization reports free. Firebase billing visibility is denied, so its current billing status is unknown; do not infer Spark/no-billing from successful rules access. A future export, new service or project needs a verified no-cost route before proceeding.
 
-Next owner-assisted setup: sign in to repository settings to enforce exact required checks on main without granting broader connector access; create a separate private Frantic Frog repository when ready and verify connector access. Full private Firestore/Auth/Supabase/media backups need separate credentials, no-cost/quota review and a restore drill. No new privilege is granted by documenting these steps.
+Stickyfrog main is now protected by active ruleset 28928619: its two named GitHub Actions checks, up-to-date testing and PRs are required, while bypass, deletion and force pushes are disallowed. Next owner-assisted setup: apply the prepared RigWatch policy, then create a separate private Frantic Frog repository and verify connector access. Full private Firestore/Auth/Supabase/media backups need separate credentials, no-cost/quota review and a restore drill. No new privilege is granted by documenting these steps.

@@ -1,36 +1,34 @@
-# Branch protection: owner setup
+# Branch protection and reusable rulesets
 
-Status: prepared settings; enforcement is not yet verified. The connected app cannot administer repository settings, and the shared-browser handoff did not accept Brian's touch input. Use the owner's normal phone browser to apply these settings directly. Signing in there does not sign the agent browser in.
+## Verified state — December 7, 2026
 
-## Before applying
+| Repository | Target | Required GitHub Actions checks | State |
+| --- | --- | --- | --- |
+| bdougherty0269/Stickyfrog- | main | Stickyfrog workshop; Stickyfrog Firebase rules | Active ruleset 28928619; full saved policy read back |
+| bdougherty0269/RigWatch | main | RigWatch workshop | Template prepared; enforcement pending |
 
-The named checks must have succeeded recently and must run on every pull request. The Firebase workflow's path filters have been removed for that reason. A skipped required workflow can leave an unrelated PR waiting indefinitely. Do not use CI-skip commit messages for protected changes.
+Stickyfrog's saved policy requires PRs, current-branch testing and both named checks. It requires 0 human approvals, blocks deletions and force pushes, has no bypass actors and reports current_user_can_bypass=never. The complete readback is in evidence/stickyfrog-main-protection.json. GitHub settings writes remain owner actions.
 
-| Repository | Branch | Required successful checks |
-| --- | --- | --- |
-| bdougherty0269/Stickyfrog- | main | Stickyfrog workshop; Stickyfrog Firebase rules |
-| bdougherty0269/RigWatch | main | RigWatch workshop |
+## Import setup for RigWatch
 
-## Apply on each repository
+1. Download its prepared rigwatch-main-protection.json file from the RigWatch workshop templates. It starts disabled and contains no credentials.
+2. In the owner's normal browser open RigWatch → Settings → Rulesets → Rulesets. Open the New ruleset dropdown and choose Import a ruleset, then select the file.
+3. Review the imported form: name RigWatch main protection; target main only; bypass list empty; PR required with 0 approvals; GitHub Actions check RigWatch workshop; up-to-date testing required; deletions and force pushes blocked. Creation/update restrictions, deployment prerequisites and paid review tools are not enabled.
+4. Change enforcement to Active and click Create. Complete any GitHub identity verification on GitHub itself.
+5. Read back the saved rule and main's protected status before marking it complete. A prepared file or imported form alone does not enable protection.
 
-1. In the owner's browser open the repository, then Settings → Branches. Under branch protection choose **Add classic branch protection rule**. If an existing rule already targets main, inspect/edit it rather than adding overlapping rules.
-2. Set the branch-name pattern to `main`.
-3. Require pull requests. Leave the separate approvals requirement off so the sole owner is not waiting for another reviewer.
-4. Require successful status checks, select the exact names above from **GitHub Actions**, and require the branch to be current with main before merging.
-5. Disallow bypassing these requirements, including by administrators.
-6. Leave branch locking, force pushes and branch deletion off. Do not require a Pages deployment before merging: this deployment starts after main changes.
-7. Save/Create. A password or account verification may be requested by GitHub; enter it only on GitHub.
+For manual setup, create a branch ruleset with those same settings. Do not add overlapping rules to an already protected branch. A classic branch protection rule can enforce the equivalent requirements if needed.
 
-Public-repository branch protection is available on GitHub Free. No paid upgrade is part of this procedure. Stop if an upgrade or charge is requested.
+## Normal work after protection
 
-## Verify before calling it complete
+Use a separate task branch and PR for every change, including recovery checkpoints. Confirm required checks pass for the exact candidate and that the branch is current before merging. Do not add bypass actors, lower the rules, force-push or probe deletion to get a change through.
 
-- Inspect the saved rule: main, exact named checks with GitHub Actions as their source, current-branch testing, mandatory PR, no required human approval, and no admin bypass.
-- Re-read main metadata through the connection and confirm it is protected. That flag alone does not verify every setting; retain owner confirmation or a screenshot of the saved fields.
-- Open a documentation-only PR. Confirm the named checks actually appear and finish successfully. Its merge must respect the gate. Do not probe by pushing to protected main or bypassing the rule.
-- Append the actual rule/result and PR/run IDs to the recovery log. Until that happens, enforcement remains unverified.
+The named checks run on every PR/main push. Documentation-only PRs have verified that both Stickyfrog checks and the RigWatch check are emitted. Do not use CI-skip commit messages. A Pages deployment is not a pre-merge requirement; Pages publishes after main changes.
 
-References checked December 7, 2026:
+Source/configuration records are public; never put private data, secrets or unpublished family artwork in these repositories. No paid upgrade is authorized. Private-repository protection/CI needs its own cost and availability check before setup.
 
-- https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule
+Primary references checked December 7, 2026:
+
+- https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository
+- https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository
 - https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs
