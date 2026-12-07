@@ -1,14 +1,12 @@
 name: Firebase authentication test
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/firebase-auth-test.yml']
 permissions:
   contents: read
   id-token: write
 jobs:
   authenticate:
+    if: github.repository == 'bdougherty0269/Stickyfrog-' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

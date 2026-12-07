@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+gha-creds-*.json
+firebase/ci/*-debug.log
+firebase/ci/generated.rules
+firebase/ci/baseline.rules
+firebase/ci/*-context.json
+firebase/ci/backup/
+workshop/local/
+*.bundle

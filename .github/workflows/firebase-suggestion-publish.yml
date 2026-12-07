@@ -9,6 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.repository == 'bdougherty0269/Stickyfrog-' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

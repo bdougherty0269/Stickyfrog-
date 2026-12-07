@@ -1,14 +1,12 @@
 name: Firebase rules backup
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/firebase-rules-backup.yml']
 permissions:
   contents: read
   id-token: write
 jobs:
   backup:
+    if: github.repository == 'bdougherty0269/Stickyfrog-' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

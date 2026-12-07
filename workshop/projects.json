@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "projects": {
+    "stickyfrog": {
+      "repository": "bdougherty0269/Stickyfrog-",
+      "live_url": "https://bdougherty0269.github.io/Stickyfrog-/",
+      "production_firebase": "stickyfrog-official",
+      "production_supabase": "jwatfevnzgxovkxdeyvk",
+      "demo_firebase": "demo-stickyfrog-workshop",
+      "preview_port": 4311,
+      "firestore_port": 8181,
+      "auth_port": 9191,
+      "application_files": ["index.html", "account-directory.mjs", "booking.js", "press-kit.js", "frog-live.js", "frog-drop.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"],
+      "backend_data_backup": "not_verified"
+    },
+    "rigwatch": {
+      "repository": "bdougherty0269/RigWatch",
+      "live_url": "https://bdougherty0269.github.io/RigWatch/",
+      "production_firebase": null,
+      "production_supabase": null,
+      "demo_firebase": "demo-rigwatch-workshop",
+      "preview_port": 4312,
+      "firestore_port": 8182,
+      "auth_port": 9192,
+      "application_files": ["index.html"],
+      "backend_data_backup": "no_backend_in_audited_source"
+    },
+    "frantic-frog": {
+      "repository": null,
+      "live_url": null,
+      "production_firebase": null,
+      "production_supabase": null,
+      "demo_firebase": "demo-frantic-frog-workshop",
+      "preview_port": 4313,
+      "firestore_port": 8183,
+      "auth_port": 9193,
+      "application_files": ["Frantic_Frog_Joint_Lab_v1_2.html", "frantic_frog_motion_studio_v0_9_4_full_cast_review.html"],
+      "backend_data_backup": "offline_files_already_saved"
+    }
+  }
+}
