@@ -1,0 +1,30 @@
+{
+  "project": "stickyfrog-official",
+  "commit": "2d6b23f0251863e1ae40542ab0857bb987686fd6",
+  "ruleset": "projects/stickyfrog-official/rulesets/bf6c0343-a5b0-4e41-a23c-4f96470bc147",
+  "rules": [
+    {
+      "name": "firestore.rules",
+      "sha256": "e3ad9f8f9f707bed39c16353e2b98e5e1eb8aedfe521745f9b31368c70cb073a",
+      "bytes": 10060
+    }
+  ],
+  "permissions": {
+    "status": 200,
+    "granted": [
+      "firebaserules.releases.get",
+      "firebaserules.releases.update",
+      "firebaserules.rulesets.create",
+      "firebaserules.rulesets.get"
+    ]
+  },
+  "provider": {
+    "status": 403,
+    "attributeCondition": null
+  },
+  "billing": {
+    "status": 403,
+    "enabled": null
+  },
+  "scope": "Rules/IAM/billing metadata only. No application records or authentication users read or written."
+}
