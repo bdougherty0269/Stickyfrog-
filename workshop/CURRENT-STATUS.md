@@ -25,6 +25,10 @@ The first workshop foundation is implemented and verified. This is the current h
 
 Both retrieved offline prototypes passed syntax and project/credential-pattern checks: `Frantic_Frog_Joint_Lab_v1_2.html` and `frantic_frog_motion_studio_v0_9_4_full_cast_review.html`. They are separate experiments, not a verified integrated production release. Their artwork remains private in the original saved files. Use the `frantic-frog` workshop profile with `--root` pointing at the originals; do not import art into either public app repo.
 
+## Required-check setup update
+
+The checks now have explicit names: **Stickyfrog workshop**, **Stickyfrog Firebase rules**, and **RigWatch workshop**. The Firebase check runs on every PR/main push, including unrelated documentation changes. Setup and verification steps are in [BRANCH-PROTECTION.md](BRANCH-PROTECTION.md). Check preparation is published; branch enforcement remains unverified. The owner will apply the settings directly in his phone browser after the shared-browser touch controls failed.
+
 ## Next work at the access boundary
 
 1. Obtain a separate signed-in GitHub settings session, then enforce the tested checks on both main branches. The connected app can commit code but does not expose repository settings administration. Do not create a broader access token just to bypass this limitation.

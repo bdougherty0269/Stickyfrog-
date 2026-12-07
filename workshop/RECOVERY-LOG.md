@@ -74,3 +74,12 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - Added unique visible check names: Stickyfrog workshop; Stickyfrog Firebase rules. RigWatch's matching gate will be RigWatch workshop. No job permissions, runtime application files or production service targets changed.
 - Prepared reviewable protection settings and owner instructions in BRANCH-PROTECTION.md. The owner account is the only reviewer currently available, so the procedure requires a pull request and passing checks without requiring another person's approval. Force pushes/deletion remain disabled and admin bypass is to be disallowed.
 - Remote CI for these changes and a documentation-only pull request must be verified before asking Brian to activate the named gates. No branch protection is claimed enabled by this preparation. No broader credential or paid service is requested.
+
+## W009 — Required-check preparation published; documentation-only verification — 2026-12-07
+
+- Stickyfrog PR #8 merged as `061fc0876293603e58cb3b4effb6b1b9f29fd755` after source/tool CI `47803536227` and Firebase regression/dependency CI `47803536224` passed. Actual job names verified through GitHub jobs API: Stickyfrog workshop; Stickyfrog Firebase rules. Local 62 application tests and 4 toolkit safety tests passed; application files are unchanged.
+- RigWatch PR #2 merged as `63a5c8c17ec54bddd5344942d2cea8e301be629e` after CI `47803551343` passed under the actual job name RigWatch workshop. Its 3 UI regressions passed locally; index.html is unchanged.
+- Removed Firebase workflow path filtering before it is made a required gate. This checkpoint changes only Markdown files, so its PR provides a real trigger check: both named Stickyfrog jobs must appear and pass for an unrelated documentation change. Capture that PR/run evidence before merging this checkpoint.
+- Current main metadata still reports protected=false. The named jobs are available; enforcement is not enabled. Owner settings still need to be applied directly in Brian's phone browser because shared-browser touch input failed.
+- Resume owner setup at BRANCH-PROTECTION.md. Require PRs and exact named GitHub Actions checks on main, require current testing, and disallow admin bypass. Keep human approval requirements, locking, force-pushes and deletion off. These settings have not been applied by the agent.
+- No additional cost, job privilege, app asset, backend rule, account, reward or phone-data change. Private Frantic Frog repository creation and the separate backup/access gaps remain open.
