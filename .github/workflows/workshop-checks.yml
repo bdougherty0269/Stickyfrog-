@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   checks:
+    name: Stickyfrog workshop
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
