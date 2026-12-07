@@ -44,6 +44,8 @@ Stickyfrog's first normal protected checkpoint merged through [PR #10](https://g
 
 ## Next work at the access boundary
 
+The next priority is actual app-data recovery and an independent durable source copy. [BACKUP-PLAN.md](BACKUP-PLAN.md) records the coverage, cost/access boundaries, existing phone-project save paths and the restore checks still required. It is a plan, not a completed data backup.
+
 1. Frantic Frog's private repository setup is complete. Enforced private rulesets are blocked by a paid-plan requirement, and hosted automation awaits verified usage/spending controls. Keep local verification and procedural PRs; no upgrade, public artwork workaround or metered runner is authorized.
 2. Establish private data/media/auth backups and real restore tests, respecting current data-access restrictions and checking quota/billing first. Do not enable managed exports or paid backups under the no-cost instruction.
 3. Put source bundles in an independent durable destination and verify a later restore from that copy. Temporary drill bundles and same-account recovery branches alone do not provide that protection.

@@ -5,10 +5,10 @@ Run from the relevant project checkout with Node 22, Python 3.11+ and Git. Fireb
 ## Daily work
 
 1. Read the latest recovery entry. Fetch current main, confirm a clean checkout, create a task branch. Record its baseline SHA.
-2. Run `python3 workshop/tools/workshop.py doctor stickyfrog` (use `rigwatch` for its checkout). Resolve wrong-repository, wrong-backend or privileged-key findings before work.
+2. Run `python3 workshop/tools/workshop.py doctor stickyfrog` (use `rigwatch` or `frantic-frog` for its checkout). Resolve wrong-repository, wrong-backend or privileged-key findings before work.
 3. Use `python3 workshop/tools/workshop.py preview stickyfrog` for an offline preview. Stickyfrog uses 127.0.0.1:4311, RigWatch :4312, Frantic Frog :4313. Separate origins keep their browser storage apart. CSP blocks remote services, analytics, workers, frames and form submission. Auth/map/network features intentionally require mocks or emulators and will not work here. Do not use an unrestricted static server for Stickyfrog development.
 4. Run `node workshop/tools/check-html.mjs index.html`, `python3 workshop/tools/test-workshop.py`, and application tests. Stickyfrog: `npm ci --prefix tests/dom --ignore-scripts --no-audit --no-fund`, then `node --test tests/*.test.mjs tests/*.test.cjs`. Tests use synthetic identities/mocks; no real rewards or accounts.
-5. Open a PR, verify checks for the exact candidate SHA and review changed files. Merge using an expected-head guard. Main is currently unprotected: following this procedure is not an enforced GitHub rule.
+5. Open a PR, verify checks for the exact candidate SHA and review changed files. Merge using an expected-head guard. Stickyfrog and RigWatch main are protected: all changes, including documentation/checkpoints, require their named GitHub Actions checks and a PR with up-to-date testing. The connection cannot bypass protection. Frantic Frog uses local checks and procedural PRs; its private rulesets are unavailable under the current plan.
 6. Check Pages deployment completion, then `python3 workshop/tools/workshop.py verify-live stickyfrog`. This compares all registered public files, not logged-in functionality. Record human acceptance separately.
 
 ## Local Firebase isolation
@@ -23,7 +23,7 @@ After committing, run `python3 workshop/tools/workshop.py backup PROJECT --outpu
 
 Recovery: verify the bundle SHA256 against its receipt, run `git clone source.bundle restored-project`, inspect the recorded baseline and run tests before any deployment. Never force-push or replace main to perform a drill. Recovery branches on GitHub protect earlier source but share the same account/provider failure risk.
 
-Source recovery excludes Firestore data, Firebase Auth users, Supabase rows, uploaded media, service secrets and phone localStorage. Those require separate private backup and restore procedures. Do not publish database exports or artwork to either public repository. Do not activate managed exports/PITR or billing upgrades under the no-cost instruction. RigWatch browser data needs an app-supported export and a tested reimport before clearing phone data; this audit does not add a product feature.
+Use [BACKUP-PLAN.md](BACKUP-PLAN.md) for the coverage matrix, data-export boundaries and restore criteria. Source recovery excludes Firestore data, Firebase Auth users, Supabase rows, uploaded media, service secrets and phone localStorage. Those require separate private backup and restore procedures. Do not publish database exports or artwork to either public repository. Do not activate managed exports/PITR or billing upgrades under the no-cost instruction. RigWatch browser data needs an app-supported export and a tested reimport before clearing phone data; this audit does not add a product feature.
 
 ## Diagnosing failure
 
@@ -34,7 +34,7 @@ Source recovery excludes Firestore data, Firebase Auth users, Supabase rows, upl
 
 ## Current access gaps
 
-GitHub settings/protection, repository creation, Firebase project creation and broader IAM administration are not available through the discovered connector. `gh` has no signed-in CLI credential. Never grant wider rights as a workaround. Full data backup/restore and independent off-provider source storage remain open until an authorized, no-cost route is verified.
+All three repositories are connected. The owner created private Frantic Frog and activated the two public-app rulesets; settings writes and new repository/project creation are still not exposed through the discovered connector. Private Frantic Frog rulesets return an upgrade requirement; no upgrade is authorized. Firebase project creation and broader IAM administration are unavailable. `gh` has no signed-in CLI credential. Never grant wider rights as a workaround. Full data backup/restore and independent off-provider source storage remain open until an authorized, no-cost route is verified.
 
 ## Development dependency security
 
