@@ -87,16 +87,53 @@ window.sfList=async()=>{
    f.elements.role.value=roles.includes(row.role)?row.role:'revoked';
    f.scrollIntoView({block:'center'});f.elements.role.focus();
   }});
- }catch{
-  if(request===accountListGeneration&&authorized()&&target.isConnected)target.textContent='Unable to load accounts. Check connection and permissions, then refresh accounts.';
+ }catch(error){
+  if(request===accountListGeneration&&authorized()&&target.isConnected)target.textContent='Unable to load accounts ('+accountErrorCode(error)+'). Refresh accounts, or report this code to get help.';
  }
 };
+let accountSync={user:null,pending:false,message:''};
+function accountErrorCode(error){
+ const code=String(error?.code||'unknown').replace(/^firestore\//,'');
+ return /^[a-z-]{1,50}$/.test(code)?code:'unknown';
+}
+function mountAccountStatus(){
+ const user=auth.currentUser;
+ if(!user||!['membership','login','register'].includes(location.hash.slice(1)))return;
+ const main=document.getElementById('main');if(!main)return;
+ let panel=document.getElementById('sfAccountStatus');
+ if(!panel){panel=document.createElement('section');panel.id='sfAccountStatus';panel.className='panel';main.append(panel);}
+ panel.replaceChildren();
+ const heading=document.createElement('h2');heading.textContent='Your account';
+ const email=document.createElement('p');email.textContent='Signed in as '+(user.email||'a Stickyfrog fan');
+ const label=document.createElement('label');label.textContent='Your account ID';
+ const id=document.createElement('input');id.id='sfAccountId';id.className='field';id.readOnly=true;id.value=user.uid;label.append(id);
+ const note=document.createElement('p');note.textContent='If your account is missing from membership management, share this ID privately with Stickyfrog.';
+ const message=document.createElement('p');message.setAttribute('role','status');message.setAttribute('aria-live','polite');
+ message.textContent=accountSync.user===user?accountSync.message:'Checking your account listing…';
+ const retry=document.createElement('button');retry.type='button';retry.textContent='Refresh account listing';retry.disabled=accountSync.user===user&&accountSync.pending;
+ retry.onclick=()=>{if(auth.currentUser===user)registerSignedInAccount(user);};
+ panel.append(heading,email,label,note,message,retry);
+}
 function registerSignedInAccount(user){
- const current=()=>auth.currentUser===user;
- return syncAccount(user,async uid=>{const record=await getDocFromServer(doc(db,'fanAccounts',uid));return record.data();},async(uid,data)=>{
+ if(auth.currentUser!==user)return;
+ if(accountSync.user===user&&accountSync.pending)return accountSync.promise;
+ const run=accountSync={user,pending:true,message:'Updating your account listing…'};
+ const current=()=>auth.currentUser===user&&accountSync===run;
+ mountAccountStatus();
+ let stage='read';
+ run.promise=syncAccount(user,async uid=>{const record=await getDocFromServer(doc(db,'fanAccounts',uid));return record.data();},async(uid,data)=>{
   if(!current())return;
+  stage='write';
   await setDoc(doc(db,'fanAccounts',uid),data);
- },serverTimestamp).then(()=>{if(current()&&authorized()&&location.hash==='#admin')return sfList();}).catch(()=>console.warn('Account directory sync unavailable; sign-in and existing access remain available.'));
+ },serverTimestamp).then(()=>{
+  if(!current())return;
+  run.message='Your account listing is up to date. Stickyfrog can refresh the membership list to find you.';
+  if(authorized()&&location.hash==='#admin')return sfList();
+ }).catch(error=>{
+  if(!current())return;
+  run.message='Your account listing could not be updated ('+stage+': '+accountErrorCode(error)+'). Tap Refresh account listing to retry, or share your account ID privately with Stickyfrog.';
+ }).finally(()=>{if(current()){run.pending=false;mountAccountStatus();}});
+ return run.promise;
 }
 
 document.addEventListener('submit',async e=>{if(e.target.id!=='sfMemberForm')return;e.preventDefault();if(!authorized())return;const f=e.target,uid=f.elements.uid.value.trim(),role=f.elements.role.value,displayName=f.elements.displayName.value.trim(),b=f.querySelector('button');if(!uid||uid.includes('/')||uid==='.'||uid==='..'||uid===ownerId||!roles.includes(role)){status('Invalid UID or protected administrator account.');return;}if(!confirm('Save membership role '+role+' for '+uid+'?'))return;b.disabled=true;try{await setDoc(doc(db,'members',uid),{role,displayName},{merge:true});status('Membership saved.');f.reset();await sfList();}catch{status('Save failed. Check connection and permissions.');}finally{b.disabled=false;}});
@@ -381,12 +418,12 @@ function mountSuggestionInbox(){
 
 const pressContext={getUser:()=>auth.currentUser,getToken:async()=>{const user=auth.currentUser;if(!user)throw Error('Sign in to request a press kit.');const token=await user.getIdToken();if(auth.currentUser!==user)throw Error('Your sign-in changed. Please try again.');return token;}};
 const pressOwnerContext={authorized,getToken:async()=>{if(!authorized())throw Error('Administrator sign-in required');const token=await pressContext.getToken();if(!authorized())throw Error('Administrator session changed');return token;}};
-const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountMembershipShortcut();mountWall();mountPit();if(authorized()&&location.hash==='#admin'&&!document.getElementById('frogographyRoot')){const form=document.getElementById('sfMemberForm');if(form){const panel=document.createElement('section');panel.className='panel';const heading=document.createElement('h2');heading.textContent='📸 Frogography — Management Gallery';const root=document.createElement('div');root.id='frogographyRoot';panel.append(heading,root);form.parentElement.insertBefore(panel,form);}}mountFrogography();fwSync();mountSuggestions();mountSuggestionInbox();window.sfFrogDrop?.mountPublic(pressContext);window.sfFrogDrop?.mountOwner({...pressOwnerContext,getMembers:async()=>{if(!authorized())throw Error('Administrator access required');const snap=await getDocsFromServer(query(collection(db,'members'),limit(200)));if(!authorized())throw Error('Administrator session changed');return snap.docs.filter(d=>d.data().role!=='revoked').map(d=>({uid:d.id,display_name:String(d.data().displayName||'Frog fan '+d.id.slice(-6)).slice(0,80)}));}});window.sfFrogLive?.mountPublic(pressContext);window.sfFrogLive?.mountOwner(pressOwnerContext);window.sfPressKit?.mountPublic(pressContext);window.sfPressKit?.mountOwner(pressOwnerContext);window.sfBooking?.mountPublic();window.sfBooking?.mountOwner({authorized,getToken:async()=>{const user=auth.currentUser;if(!authorized()||!user)throw Error('Administrator sign-in required');const token=await user.getIdToken();if(auth.currentUser!==user||!authorized())throw Error('Administrator session changed');return token;}});if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}if(sfMembershipJump)requestAnimationFrame(sfFocusMemberships);};
+const oldRender=window.render;window.render=function(){const keep=location.hash==='#admin'&&authorized()&&frogTestState.running;const y=window.scrollY;oldRender();mountMembershipShortcut();mountAccountStatus();mountWall();mountPit();if(authorized()&&location.hash==='#admin'&&!document.getElementById('frogographyRoot')){const form=document.getElementById('sfMemberForm');if(form){const panel=document.createElement('section');panel.className='panel';const heading=document.createElement('h2');heading.textContent='📸 Frogography — Management Gallery';const root=document.createElement('div');root.id='frogographyRoot';panel.append(heading,root);form.parentElement.insertBefore(panel,form);}}mountFrogography();fwSync();mountSuggestions();mountSuggestionInbox();window.sfFrogDrop?.mountPublic(pressContext);window.sfFrogDrop?.mountOwner({...pressOwnerContext,getMembers:async()=>{if(!authorized())throw Error('Administrator access required');const snap=await getDocsFromServer(query(collection(db,'members'),limit(200)));if(!authorized())throw Error('Administrator session changed');return snap.docs.filter(d=>d.data().role!=='revoked').map(d=>({uid:d.id,display_name:String(d.data().displayName||'Frog fan '+d.id.slice(-6)).slice(0,80)}));}});window.sfFrogLive?.mountPublic(pressContext);window.sfFrogLive?.mountOwner(pressOwnerContext);window.sfPressKit?.mountPublic(pressContext);window.sfPressKit?.mountOwner(pressOwnerContext);window.sfBooking?.mountPublic();window.sfBooking?.mountOwner({authorized,getToken:async()=>{const user=auth.currentUser;if(!authorized()||!user)throw Error('Administrator sign-in required');const token=await user.getIdToken();if(auth.currentUser!==user||!authorized())throw Error('Administrator session changed');return token;}});if(authorized()&&location.hash==='#admin'){sfList();mountFrogographyTest();mountFrogStorageTest();if(keep)window.scrollTo(0,y);}if(sfMembershipJump)requestAnimationFrame(sfFocusMemberships);};
 
 
 window.sfLogout=async()=>{try{await signOut(auth)}catch{alert('Sign out failed. Please retry.')}};
 document.addEventListener('submit',async e=>{if(!['sfLogin','sfRegister'].includes(e.target.id))return;e.preventDefault();const f=e.target,b=f.querySelector('button'),status=f.querySelector('[role=status]');b.disabled=true;const registering=f.id==='sfRegister';status.textContent=registering?'Creating account…':'Signing in…';try{if(registering)await createUserWithEmailAndPassword(auth,f.email.value,f.password.value);else await signInWithEmailAndPassword(auth,f.email.value,f.password.value);f.password.value='';}catch{status.textContent=registering?'Could not create your account. Try a stronger password, sign in if you already have an account, or retry your connection.':'Sign in failed. Check your credentials or connection.';b.disabled=false;}});
-onAuthStateChanged(auth,user=>{const g=++generation;if(stopMember){stopMember();stopMember=null;}memberName='';state=user?'loading':'signedout';render();if(!user)return;registerSignedInAccount(user);stopMember=onSnapshot(doc(db,'members',user.uid),{includeMetadataChanges:true},record=>{if(g!==generation)return;if(record.metadata.fromCache)return;const data=record.data()||{};state=user.uid===ownerId&&data.role==='owner'?'owner':['vip','band','free','revoked'].includes(data.role)?data.role:'denied';memberName=typeof data.displayName==='string'&&data.displayName?data.displayName:'Frog fan '+user.uid.slice(0,6);render();},()=>{if(g===generation){state='denied';render();}});});
+onAuthStateChanged(auth,user=>{const g=++generation;if(stopMember){stopMember();stopMember=null;}memberName='';accountSync={user:null,pending:false,message:''};state=user?'loading':'signedout';render();if(!user)return;registerSignedInAccount(user);stopMember=onSnapshot(doc(db,'members',user.uid),{includeMetadataChanges:true},record=>{if(g!==generation)return;if(record.metadata.fromCache)return;const data=record.data()||{};state=user.uid===ownerId&&data.role==='owner'?'owner':['vip','band','free','revoked'].includes(data.role)?data.role:'denied';memberName=typeof data.displayName==='string'&&data.displayName?data.displayName:'Frog fan '+user.uid.slice(0,6);render();},()=>{if(g===generation){state='denied';render();}});});
 render();
 } catch(e) { window.sfAccess=k=>['login','admin'].includes(k)?'<p>Firebase could not initialize. Reload and check your internet connection.</p>':null; render(); console.error(e); }
 </script></body></html>

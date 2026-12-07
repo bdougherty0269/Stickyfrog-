@@ -1,9 +1,9 @@
-name: Repair existing account discovery
+name: Inspect existing account discovery
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/account-directory-repair.yml', 'firebase/ci/account-directory-repair.mjs', 'firebase/ci/account-signin-live-check.mjs']
+    paths: ['.github/workflows/account-directory-repair.yml', 'firebase/ci/account-directory-repair.mjs', 'firebase/ci/account-signin-live-check.mjs', 'firebase/ci/account-directory-diagnose.mjs']
 permissions:
   contents: read
   id-token: write
@@ -27,8 +27,15 @@ jobs:
           workload_identity_provider: projects/982422879323/locations/global/workloadIdentityPools/stickyfrog-github/providers/github-actions
           service_account: stickyfrog-github-deploy@stickyfrog-official.iam.gserviceaccount.com
           token_format: access_token
-      - name: Verify real sign-in identity storage and privacy
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/datastore
+      - name: Inspect live directory rules and service permissions without writes
         working-directory: firebase/ci
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: node account-signin-live-check.mjs
+        run: node account-directory-diagnose.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: private-directory-diagnosis
+          path: firebase/ci/directory-diagnosis.json
+          if-no-files-found: ignore

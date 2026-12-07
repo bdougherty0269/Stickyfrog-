@@ -10,7 +10,7 @@ const moduleSource = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
 const owner = html.match(/const ownerId='([^']+)'/)[1];
 const settle = async () => {for (let i = 0; i < 10; i++) await new Promise(setImmediate);};
 
-async function setup({failDirectory = false} = {}) {
+async function setup({failDirectory = false, directoryRead} = {}) {
   const dom = new JSDOM('<main id="main"></main>', {url: 'https://example.invalid/#test', runScripts: 'outside-only'});
   const w = dom.window, auth = {currentUser: null}, writes = [], reads = [];
   const records = new Map([
@@ -18,7 +18,8 @@ async function setup({failDirectory = false} = {}) {
     ['fanAccounts/newfan', {email: 'newfan@example.invalid', displayName: 'New Fan'}],
   ]);
   let authChanged;
-  w.render = () => {};
+  let directoryError=failDirectory?Object.assign(Error('Private error details'),{code:'permission-denied'}):null;
+  w.render = () => {w.document.getElementById('main').replaceChildren();};
   w.confirm = () => true;
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.console.warn = () => {};
@@ -30,7 +31,10 @@ async function setup({failDirectory = false} = {}) {
     serverTimestamp: () => 'server timestamp',
     getDocFromServer: async key => {
       if (key.startsWith('frogWatchConsent/')) return {data: () => ({enabled: false}), exists: () => true};
-      if (failDirectory && key.startsWith('fanAccounts/')) throw Error('unavailable');
+      if (key.startsWith('fanAccounts/')) {
+        if(directoryRead)await directoryRead(key);
+        if(directoryError)throw directoryError;
+      }
       return snapshot(key);
     },
     getDocsFromServer: async name => {
@@ -46,7 +50,7 @@ async function setup({failDirectory = false} = {}) {
     auth.currentUser = uid ? {uid, email, emailVerified: false, displayName: ''} : null;
     authChanged(auth.currentUser);
   }
-  return {dom, w, auth, records, writes, reads, login};
+  return {dom, w, auth, records, writes, reads, login, setDirectoryError:error=>{directoryError=error;}};
 }
 
 test('actual sign-in handler registers free identity without granting a membership; sync failure preserves sign-in', async () => {
@@ -94,5 +98,42 @@ test('fan cannot request the account list or save a privileged role', async () =
   assert.equal(h.reads.length, 0);
   assert.equal(h.records.has('members/fan'), false);
   assert.equal(h.w.document.getElementById('sfMembers').childElementCount, 0);
+  h.dom.window.close();
+});
+
+test('signed-in fan sees a safe registration error and can retry without changing access', async () => {
+  const h=await setup({failDirectory:true});
+  h.w.location.hash='#membership';
+  h.login('fan','fan@example.invalid');await settle();
+  const panel=()=>h.w.document.getElementById('sfAccountStatus');
+  assert.match(panel().textContent,/read: permission-denied/);
+  assert(!panel().textContent.includes('Private error details'));
+  assert.equal(panel().querySelector('input').value,'fan');
+  assert.equal(panel().querySelector('input').readOnly,true);
+  assert.equal(h.records.has('members/fan'),false);
+  h.setDirectoryError(null);
+  panel().querySelector('button').click();await settle();
+  assert.match(panel().textContent,/listing is up to date/);
+  assert.equal(h.records.has('fanAccounts/fan'),true);
+  assert.equal(h.records.has('members/fan'),false);
+  h.login(null);await settle();
+  assert.equal(panel(),null,'private account details disappear after sign-out');
+  h.dom.window.close();
+});
+
+test('delayed registration cannot display the previous account or write after an account switch', async () => {
+  let resume;
+  const pending=new Promise(resolve=>{resume=resolve;});
+  const h=await setup({directoryRead:key=>key==='fanAccounts/first'?pending:undefined});
+  h.w.location.hash='#membership';
+  h.login('first','first@example.invalid');await settle();
+  assert.equal(h.w.document.querySelector('#sfAccountStatus button').disabled,true);
+  h.login('second','second@example.invalid');await settle();
+  resume();await settle();
+  const panel=h.w.document.getElementById('sfAccountStatus');
+  assert.equal(panel.querySelector('input').value,'second');
+  assert(!panel.textContent.includes('first@example.invalid'));
+  assert.equal(h.records.has('fanAccounts/first'),false);
+  assert.equal(h.records.has('fanAccounts/second'),true);
   h.dom.window.close();
 });

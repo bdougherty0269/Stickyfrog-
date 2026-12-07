@@ -1,3 +1,17 @@
+# Missing free account — private diagnostics prepared December 6, 2026
+
+Recovered after Brian reported another chat reset. Evan was still missing after sign-out/sign-in; do not treat the earlier publication checkpoint as successful account discovery. Current recovered main: `7d7aa1790a1ea89e56732a88f96dbc8f25c7264d`.
+
+Verified Pages deployment `47722653100` succeeded, but existing-account import `47722431314` failed with INSUFFICIENT_PERMISSION, then an API-key referer restriction on its fallback. The synthetic sign-in workflow `47722653637` stopped at its cleanup preflight, before creating any test account; its generic assertion did not expose the actual HTTP response. The redundant directory publication run `47722431326` stopped at its baseline hash guard before any rule deployment. No real account was inspected, imported, or upgraded during recovery.
+
+Prepared a private Your account panel on signed-in Membership, Account / Sign in, and registration screens. It reports whether identity-only registration completed, displays a safe read/write error code when it fails, offers Refresh account listing without sign-out, and exposes only the current user's own account ID for the existing administrator membership form. Account changes discard stale results; no membership role is granted by registration or retry. Account-list errors now show a safe code too. No real email address or UID was added to public source.
+
+All 18 local account-directory, actual-app integration, Frog Live and Frog Drop UI tests passed. Coverage includes retry after permission denial, no self-promotion, sign-out privacy, and account switching during a delayed sync. All three inline app scripts parse. Added a read-only workflow inspection of the active directory rule fragment, exact administrator identity, and existing service permissions; it does not create users, publish rules, grant IAM access, or write production data. Explicit datastore OAuth scope is requested without changing IAM grants.
+
+Next: publish these prepared diagnostics, verify CI/Pages/live bytes, inspect the read-only workflow result, and update this checkpoint. Then Evan opens Membership in the updated app while signed in and selects Refresh account listing. If listing succeeds, Brian refreshes Manage VIP & Members. Otherwise the visible read/write code and account ID identify the next step without another blind sign-out loop. Do not claim Evan is listed or upgraded until verified. Keep the directory private, preserve Stickyfrog identity and all existing features, and keep press-kit creation/release on hold. No paid service added.
+
+---
+
 # Free account discovery — publication verified December 6, 2026
 
 Recovered after Brian's chat restarted. His previous “Publish the repair” authorization remained in effect. The frontend repair was already on main at `7ba24ffadb26e9a7a5866f1684c8073ddf24c30b`; no duplicate implementation or security deployment was needed.
