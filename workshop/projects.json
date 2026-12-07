@@ -26,7 +26,7 @@
       "backend_data_backup": "no_backend_in_audited_source"
     },
     "frantic-frog": {
-      "repository": null,
+      "repository": "bdougherty0269/Frantic-Frog",
       "live_url": null,
       "production_firebase": null,
       "production_supabase": null,
