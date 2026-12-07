@@ -94,3 +94,13 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - This documentation/policy checkpoint is the first normal PR after enforcement. Its exact candidate CI and merge result must be captured with that PR before claiming a successful protected merge.
 - Prepared disabled import templates from the saved policy. RigWatch's template substitutes only its own required check, RigWatch workshop. RigWatch still reports protected=false; preparing a template does not enable it. Owner import and activation remain pending.
 - No app assets, production Firebase/Supabase settings, memberships, rewards, account records, paid services or broader credentials changed. Full private data/media/Auth recovery, independent source storage, and Frantic Frog repository/backend setup remain open.
+
+## W011 — Both main branches protected; normal merges verified — 2026-12-07
+
+- Brian created and activated RigWatch main protection from his own phone browser. Independent API readback confirms saved ruleset 28930072 is active on exactly refs/heads/main; main reports protected=true.
+- RigWatch requires a PR with 0 approving reviews and the exact RigWatch workshop check from GitHub Actions (integration 15368), with up-to-date testing. Deletion/force pushes are blocked; bypass_actors is empty and current_user_can_bypass is never.
+- RigWatch checkpoint R006 and the complete saved policy are committed through PR #5. Candidate ee63fe024e1c0d46820e9c758e53c4568ff9589f passed required run 47814780230 and merged normally as a89d6f6ff70845faddb55e553106ff7e299e88de. The PR verification record contains exact job/merge evidence. No bypass, direct-main update, force push or deletion probe was needed.
+- Stickyfrog's first protected checkpoint PR #10 likewise passed both required runs 47810294400 and 47810294675, then merged normally as f8fa7a8f63a6ef6618a3d3b96b4c7f8f51ab12b0. Its rule remains 28928619.
+- Updated current status, access boundaries and reusable protection instructions to show both enforced gates. This central checkpoint also uses a task branch and the two required Stickyfrog checks; its exact CI/merge result belongs in its PR verification record.
+- No app assets, Firebase/Supabase settings, private records, phone data, rewards, permissions, paid services or billing settings changed. Existing production Pages sites still share an origin; this milestone does not create production-browser isolation.
+- Next owner boundary is a separate private Frantic Frog repository: creation is not exposed by the current connector. Private hosted workflow cost/availability must be checked before activation. Full private data/media/Auth/phone-state recovery and an independent durable source copy remain unverified.
