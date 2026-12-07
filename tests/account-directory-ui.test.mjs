@@ -10,7 +10,7 @@ const moduleSource = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
 const owner = html.match(/const ownerId='([^']+)'/)[1];
 const settle = async () => {for (let i = 0; i < 10; i++) await new Promise(setImmediate);};
 
-async function setup({failDirectory = false, directoryRead, authApi = {}} = {}) {
+async function setup({failDirectory = false, directoryRead, authApi = {}, pit = false} = {}) {
   const dom = new JSDOM('<main id="main"></main>', {url: 'https://example.invalid/#test', runScripts: 'outside-only'});
   const w = dom.window, auth = {currentUser: null}, writes = [], reads = [];
   const records = new Map([
@@ -19,7 +19,7 @@ async function setup({failDirectory = false, directoryRead, authApi = {}} = {}) 
   ]);
   let authChanged;
   let directoryError=failDirectory?Object.assign(Error('Private error details'),{code:'permission-denied'}):null;
-  w.render = () => {w.document.getElementById('main').replaceChildren();};
+  w.render = () => {w.document.getElementById('main').innerHTML = pit ? '<div id="pitRoot"></div>' : '';};
   w.confirm = () => true;
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.console.warn = () => {};
@@ -29,6 +29,8 @@ async function setup({failDirectory = false, directoryRead, authApi = {}} = {}) 
     ...directory, initializeApp: () => ({}), getAuth: () => auth, getFirestore: () => ({}),
     doc: (db, name, uid) => `${name}/${uid}`, collection: (db, name) => name,
     serverTimestamp: () => 'server timestamp',
+    query: name => name, orderBy: () => ({}), limit: () => ({}),
+    addDoc: async (name, value) => {writes.push({key: name, value}); return {id: 'message'};},
     getDocFromServer: async key => {
       if (key.startsWith('frogWatchConsent/')) return {data: () => ({enabled: false}), exists: () => true};
       if (key.startsWith('fanAccounts/')) {
@@ -43,7 +45,11 @@ async function setup({failDirectory = false, directoryRead, authApi = {}} = {}) 
     },
     setDoc: async (key, value) => {writes.push({key, value}); records.set(key, value);},
     onAuthStateChanged: (unused, callback) => {authChanged = callback;},
-    onSnapshot: (key, options, callback) => {callback(snapshot(key)); return () => {};},
+    onSnapshot: (key, options, callback) => {
+      if (key === 'frogPit') options({empty: true, docs: []});
+      else callback(snapshot(key));
+      return () => {};
+    },
     ...authApi,
   };
   await w.eval(`(async()=>{${moduleSource}\n})()`);
@@ -89,6 +95,56 @@ test('administrator finds a free email and explicitly saves VIP through the exis
   assert.equal(form.elements.role.value, 'vip', 'keep the saved role visible');
   assert.match(h.w.document.getElementById('sfAdminStatus').textContent, /Membership saved: VIP/);
   assert.match(h.w.document.getElementById('sfMembers').textContent, /Access: VIP \| Account ID: newfan/);
+  h.dom.window.close();
+});
+
+test('VIP and band membership require a name before the administrator can save', async () => {
+  for (const role of ['vip', 'band']) {
+    const h = await setup();
+    h.login(owner, 'admin@example.invalid'); await settle();
+    h.w.document.getElementById('main').innerHTML = h.w.sfAccess('admin');
+    const form = h.w.document.getElementById('sfMemberForm');
+    form.elements.uid.value = 'newfan';
+    form.elements.role.value = role;
+    form.elements.displayName.value = '   ';
+    form.dispatchEvent(new h.w.Event('submit', {bubbles: true, cancelable: true}));
+    await settle();
+    assert.equal(h.records.has('members/newfan'), false);
+    assert.match(h.w.document.getElementById('sfAdminStatus').textContent, /Enter a display name/);
+    assert.equal(h.w.document.activeElement, form.elements.displayName);
+    form.elements.displayName.value = '  Test Fan  ';
+    form.dispatchEvent(new h.w.Event('submit', {bubbles: true, cancelable: true}));
+    await settle();
+    assert.equal(h.records.get('members/newfan').displayName, 'Test Fan');
+    assert.equal(h.records.get('members/newfan').role, role);
+    h.dom.window.close();
+  }
+});
+
+test('Frog Pit explains missing saved names and sending works after membership is named', async () => {
+  const h = await setup({pit: true});
+  h.records.set('members/fan', {role: 'vip', displayName: ''});
+  h.login('fan', 'fan@example.invalid'); await settle();
+  assert.match(h.w.document.getElementById('pitStatus').textContent, /add your display name/);
+  assert.equal(h.w.document.querySelector('#pitForm button[type=submit]').disabled, true);
+  const form = h.w.document.getElementById('pitForm');
+  form.elements.message.value = 'Hello';
+  form.dispatchEvent(new h.w.Event('submit', {bubbles: true, cancelable: true}));
+  await settle();
+  assert.equal(h.writes.filter(x => x.key === 'frogPit').length, 0);
+  h.records.set('members/fan', {role: 'vip', displayName: 'Test Fan'});
+  h.login('fan', 'fan@example.invalid'); await settle();
+  const ready = h.w.document.getElementById('pitForm');
+  assert.equal(ready.querySelector('button[type=submit]').disabled, false);
+  ready.elements.message.value = 'Hello';
+  ready.dispatchEvent(new h.w.Event('submit', {bubbles: true, cancelable: true}));
+  await settle();
+  const sent = h.writes.filter(x => x.key === 'frogPit');
+  assert.equal(sent.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].value)), {uid: 'fan', role: 'vip', name: 'Test Fan', message: 'Hello', createdAt: 'server timestamp'});
+  assert.match(h.w.document.getElementById('pitStatus').textContent, /Sent!/);
+  h.login(null); await settle();
+  assert.equal(h.w.document.getElementById('pitForm'), null);
   h.dom.window.close();
 });
 

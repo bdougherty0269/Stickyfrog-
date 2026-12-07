@@ -1,3 +1,13 @@
+# Frog Pit sending — blank member name confirmed, December 7, 2026
+
+Brian reports Evan can enter/read Frog Pit after the VIP upgrade, but screenshot 1000011128.jpg shows Send failed. Brian confirmed Evan's saved membership Display name is blank. This is a distinct send issue; the access upgrade is accepted as working. The published-rules artifact from directory publication 47718512156 has SHA256 e3ad9f8f9f707bed39c16353e2b98e5e1eb8aedfe521745f9b31368c70cb073a and requires non-owner Pit names to equal a nonempty saved membership displayName. The app instead generated a fallback when that name was empty. This explains readable VIP chat with rejected messages.
+
+Prepared frontend correction: administrator saves for VIP/Band require a trimmed nonempty display name (maximum 80); Free/Revoked still permit blank names. The label explains the requirement. Existing VIP/Band accounts without a valid saved name can still read but receive an explicit request to have Stickyfrog add their name before sending; their send controls are disabled and the handler also rejects programmatic submission. Named members continue to send their exact stored name; the administrator continues to post as Stickyfrog. Send failures now expose only a sanitized code and actionable feedback. No Firebase rules or real membership records were changed.
+
+Regression tests first failed against the previous behavior, then passed after the fix. All 28 local account-directory/import-boundary/actual-app/Frog Live/Frog Drop UI checks pass, including named VIP save, blank VIP/Band rejection, missing-name Pit feedback and sending after the record is named. Existing signed-out/fan authorization checks remain passing. Next: publish, verify CI/Pages/live bytes, then record the milestone. Brian has been instructed to set Evan's Display name to Evan, keep VIP, save, and have Evan reopen Frog Pit/send Hello. Do not claim that real message succeeded until Brian confirms. Preserve all other working features, private identities, Stickyfrog wording, the press-kit hold and no additional costs.
+
+---
+
 # Membership save feedback — live publication verified, December 7, 2026
 
 Recovered after Brian reported another chat reset. The repair was already committed as `0e16cd17105994ca4264d684910516f73ea7a00b`; no duplicate product edit or Firebase deployment was necessary.
