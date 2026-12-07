@@ -1,3 +1,13 @@
+# Frog Drop private draft save confirmed — December 7, 2026
+
+Brian supplied Android screenshot 1000011136.png after the instruction to uncheck the in-person stage reward option. The screen explicitly shows "Private draft saved. Find it in Reward tracker and select Issue drop to send it." This confirms the authenticated owner save request succeeded and its success feedback is visible. The previous stage-reward validation rejection has a working path for an ordinary reward without a show.
+
+The screenshot does not show the saved tracker card, reward title or recipient, and does not establish issuance or fan visibility. Brian's intended recipient in this ongoing test is Evan. Next: scroll to Reward tracker, verify the intended reward and recipient, tap Issue drop and confirm. Then have Evan open Frog Drop and Refresh my rewards to verify the issued reward is visible; claiming and manual handover are separate actions. Do not create, issue, claim or fulfill a real reward on Brian's behalf.
+
+No code, backend, rules, permissions, account records or rewards were changed by the assistant during this milestone. The saved draft resulted from Brian's action. Preserve private identities, manual reward controls, all working features, the press-kit hold and no additional costs. This supersedes the unresolved real owner save step below; owner issuance and fan receipt remain unconfirmed.
+
+---
+
 # Frog Drop save rejection identified — December 7, 2026
 
 Brian supplied screenshot 1000011135.png after the feedback update. It shows the exact message "Choose a show for an in-person stage reward." above Save private draft and in Reward tracker. He reports no show is available to select. This establishes the new feedback is visible on his device and this save attempt was rejected by stage-reward validation; it is no longer a silent failure.
