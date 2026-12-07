@@ -1,3 +1,17 @@
+# Free account discovery — publication verified December 6, 2026
+
+Recovered after Brian's chat restarted. His previous “Publish the repair” authorization remained in effect. The frontend repair was already on main at `7ba24ffadb26e9a7a5866f1684c8073ddf24c30b`; no duplicate implementation or security deployment was needed.
+
+Verified GitHub Pages run `47720582346` completed successfully for that exact commit. Account discovery/membership CI `47720583364`, Frog Live CI `47720583446` and Frog Drop CI `47720583361` also completed successfully for the same commit. Independently fetched both live assets over HTTPS with a fresh revision query: HTTP 200 and exact Git blob matches to the committed tree. index.html: 2521396 bytes, blob `ea7d789bbcb5f8bcce814b3283cd95701deebb2a`; account-directory.mjs: 3464 bytes, blob `31cfa9e53f8efe0bb540b7fc13ce078b457e9b01`. This confirms the frontend repair is published. Existing passing tests were not repeated without a new code change.
+
+Also verified the completed private-directory publication workflow `47718512156` includes successful privacy/existing-feature tests and “Publish exact tested rules.” Its optional import step was nonblocking; the prior checkpoint records HTTP 400 and zero imported, so existing Authentication users must not be claimed imported.
+
+Next user step: Evan opens the updated app at https://bdougherty0269.github.io/Stickyfrog-/?v=7ba24ff and signs out/back in with his existing account once. Brian opens Manage VIP & Members → Refresh accounts, searches the previously supplied email, selects Edit membership → VIP → Save membership. No real account was inspected or upgraded during this recovery. The signed-in Android account registration/list/save path still needs Brian and Evan's user acceptance; do not claim it was exercised against their real accounts.
+
+This milestone supersedes the pending publication step below. Preserve Stickyfrog's displayed identity, the private directory, existing features and the press-kit hold. No paid service or outgoing message was introduced.
+
+---
+
 # Free account discovery — frontend connected December 6, 2026
 
 Brian could not find his son Evan in Manage VIP & Members. The previous live list queried only /members, so an existing free Authentication account without a membership document was absent. The supplied email was used as task context only and was not stored in public source or logs. Evan's actual Authentication record has not been inspected or upgraded in this session.
