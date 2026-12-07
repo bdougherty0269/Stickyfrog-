@@ -1,3 +1,17 @@
+# Evan password recovery — publication verified December 7, 2026
+
+Recovered after Brian reported another chat reset. Frontend update `62b2f761af4cb757927d7ca6a2210a601b52d13b` is already published; no duplicate app implementation or Firebase deployment was needed.
+
+GitHub Pages run `47756866682` succeeded for that exact commit. Account discovery/membership CI `47756867950`, Frog Live CI `47756867865`, and Frog Drop CI `47756867903` all succeeded. Independently downloaded the live index.html over HTTPS: HTTP 200, 2526388 bytes, Git blob `17c812bbed421ec9b86597fe45bb081f7400a669`, SHA256 `ff04eca108979459f4abe861ba844421b18a41ff0ecf31e3e3acea60fc5f9c4d`. The live blob exactly matches main.
+
+Cloud browser verified https://bdougherty0269.github.io/Stickyfrog-/?v=62b2f76#login visibly displays Sign In, Email, Password, Sign in, Forgot password? Send reset email, and Create free account. Marked the verified page as a deliverable. No credential was entered, no recovery email was sent, and no account, membership, security rule, IAM permission, or database record was changed during verification.
+
+Next: Evan opens that updated sign-in link, enters his own account email, and taps Forgot password? Send reset email if recovery is needed. He completes the email link himself and signs in. Do not request or store his password. Then verify his Your account registration status and Brian's refreshed Manage VIP & Members list. Successful real-account sign-in, recovery delivery and Evan appearing in the list remain unverified. Keep all working features, Stickyfrog identity wording, the press-kit hold and no additional costs.
+
+This supersedes the pending publication step below.
+
+---
+
 # Evan sign-in failure — recovery update tested December 7, 2026
 
 Brian supplied screenshot 1000011124.jpg showing Stickyfrog Sign In with Evan's previously supplied email and the message "Sign in failed. Check your credentials or connection." The app is now visibly reachable; the current blocker is Firebase sign-in. The generic handler hides the underlying error, so a rejected password, missing account, rate limit, network issue, or configuration issue has not yet been distinguished. This supersedes the earlier GitHub 404 as the immediate failure to investigate.
