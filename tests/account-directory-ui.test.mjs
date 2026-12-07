@@ -85,7 +85,10 @@ test('administrator finds a free email and explicitly saves VIP through the exis
   await settle();
   assert.equal(h.records.get('members/newfan').role, 'vip');
   assert.equal(h.records.get(`members/${owner}`).role, 'owner');
-  assert.match(h.w.document.getElementById('sfAdminStatus').textContent, /Membership saved/);
+  assert.equal(form.elements.uid.value, 'newfan', 'keep the saved account selected');
+  assert.equal(form.elements.role.value, 'vip', 'keep the saved role visible');
+  assert.match(h.w.document.getElementById('sfAdminStatus').textContent, /Membership saved: VIP/);
+  assert.match(h.w.document.getElementById('sfMembers').textContent, /Access: VIP \| Account ID: newfan/);
   h.dom.window.close();
 });
 

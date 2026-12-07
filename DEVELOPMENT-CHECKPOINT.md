@@ -1,3 +1,15 @@
+# Membership save feedback — form reset identified and repaired, December 7, 2026
+
+Brian supplied screenshot 1000011127.png reporting the app only allows saving Free Fan. The screenshot shows Membership saved with cleared UID/display-name fields and the dropdown back at Free Fan. Source inspection confirms the successful administrator save handler writes the selected role, then calls form.reset(), which clears the account and returns the dropdown to Free Fan. That screenshot does not establish Evan's persisted role or a Firebase permission failure.
+
+Removed that reset and changed the success message to name the saved role (and display name when present). The edited account and chosen role stay visible, and the existing server-refreshed account list continues to display persisted Access. All role options, administrator checks, confirmation and existing writes remain intact.
+
+Strengthened the existing real-app integration test: it verifies a VIP record is saved, the account and VIP selection stay visible, the success message names VIP and the refreshed account card shows Access: VIP. This regression check failed against the old reset behavior. All 26 account-directory/import-boundary/actual-app/Frog Live/Frog Drop UI checks then passed with the fix; all three inline scripts parse and git diff --check passes.
+
+Next: verify CI/Pages/live publication, then have Brian refresh the administrator account list and inspect Evan's Access value. Do not claim Evan has VIP until his actual saved record is shown or Brian confirms. No real membership, Firebase rule, IAM permission, server function or production account data changed during this repair. Preserve all working features, private identities, Stickyfrog wording, the press-kit hold and no additional costs.
+
+---
+
 # Evan recovery — Brian reports success, December 7, 2026
 
 After receiving the verified updated sign-in link and password-recovery instructions, Brian said, "It worked 😁🤘". Record this as user acceptance that the recovery/sign-in step worked. No additional credential, screenshot or backend inspection was supplied in this turn.
