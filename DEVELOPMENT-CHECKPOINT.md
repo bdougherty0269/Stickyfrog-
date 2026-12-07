@@ -1,3 +1,15 @@
+# Evan sign-in failure — recovery update tested December 7, 2026
+
+Brian supplied screenshot 1000011124.jpg showing Stickyfrog Sign In with Evan's previously supplied email and the message "Sign in failed. Check your credentials or connection." The app is now visibly reachable; the current blocker is Firebase sign-in. The generic handler hides the underlying error, so a rejected password, missing account, rate limit, network issue, or configuration issue has not yet been distinguished. This supersedes the earlier GitHub 404 as the immediate failure to investigate.
+
+Prepared an explicit Forgot password? Send reset email button on the signed-out Sign In screen using Firebase's supported sendPasswordResetEmail API. It validates the email only, requires the user to click, prevents overlapping login/reset requests, and provides a neutral response that does not reveal whether an account exists. No actual reset email was sent during development or testing. No account is created or upgraded by recovery. Errors distinguish rejected credentials, connection failure and rate limiting; unknown errors expose a sanitized code without the raw backend message. Email input is trimmed while passwords remain exact. Successful sign-in clears the password field.
+
+All 26 local account-directory, actual-app integration, import-boundary, Frog Live and Frog Drop UI tests passed, including recovery validation, duplicate-click protection, account-existence privacy, meaningful sign-in errors, signed-in controls, and existing authorization behavior. All inline app scripts parse. No Firebase rules, IAM grants, member roles, database records, server functions, or paid services were changed.
+
+Next: publish this frontend update, verify CI/Pages/live bytes and the visible recovery control, then have Evan request recovery from the updated Sign In screen and complete the link in his own email. Do not ask for or store his password. No real credential was tested and successful sign-in/listing has not been established. After his successful sign-in, verify identity registration and Brian's refreshed Manage VIP & Members list before claiming the membership issue is fixed. Preserve all existing features, Stickyfrog identity wording and the press-kit hold.
+
+---
+
 # Evan cannot reach sign-in — GitHub 404 identified December 7, 2026
 
 Brian clarified Evan cannot sign in, then supplied the exact failure: "error 404 no GitHub page". This changes the immediate diagnosis: Evan is failing to reach the app, and no rejected password or Firebase sign-in error has been established. Do not assume successful Evan sign-in, a bad password, or directory-write denial from the earlier missing account.

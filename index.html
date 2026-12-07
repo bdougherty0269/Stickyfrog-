@@ -33,7 +33,7 @@ const frog=`<img class="heroart" src="data:image/webp;base64,UklGRgrXAwBXRUJQVlA
 try {
 const {mergeAccounts,syncAccount,drawAccounts}=await import('./account-directory.mjs?v=20261206-directory');
 const {initializeApp}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
-const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
+const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
 const {getFirestore,runTransaction,doc,getDocFromServer,collection,getDocsFromServer,setDoc,addDoc,deleteDoc,serverTimestamp,query,orderBy,limit,onSnapshot,writeBatch,updateDoc}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
 const app=initializeApp({apiKey:"AIzaSyDjvMN8gd2G8Sd1Byi2QI8zbDhytOvEh6U",authDomain:"stickyfrog-official.firebaseapp.com",projectId:"stickyfrog-official",storageBucket:"stickyfrog-official.firebasestorage.app",messagingSenderId:"982422879323",appId:"1:982422879323:web:4ef0ed77966cf30010d37e"});
 const auth=getAuth(app),db=getFirestore(app);let state='loading',generation=0,stopMember=null;
@@ -46,7 +46,7 @@ if(k==='login'||k==='admin'){
 if(state==='loading')return '<p>Checking account…</p>'+back;
 if(state==='owner')return (k==='login'?`<h2>Administrator access verified</h2><button class="access" onclick="go('admin')">🛡️ Open Stickyfrog Control Center</button>`:`<h2>🛡️ Stickyfrog Control Center</h2><p>Private administration hub • administrator access only</p><button type="button" class="access" onclick="sfOpenMemberships()">👑 Manage VIP & Members</button><button type="button" class="access" onclick="document.getElementById(\'fwDashboard\')?.scrollIntoView({behavior:\'smooth\'})">🐸 Frog Watch — Analytics</button><a class="cta" href="https://analytics.google.com/" target="_blank" rel="noopener">📊 Overall visitor analytics</a><button type="button" class="access" onclick="go('frogography')">📸 Frogography Moderation — Open Gallery</button><p>Approve, unpublish or delete fan photos in Frogography.</p><button type="button" class="access" onclick="document.getElementById(\'sfLiveOwner\')?.scrollIntoView({behavior:\'smooth\'})">🐸 Frog Live — Shows & Check-ins</button><button type="button" class="access" onclick="document.getElementById(\'sfDropOwner\')?.scrollIntoView({behavior:\'smooth\'})">🎁 Frog Drop — Manual Rewards</button><button type="button" class="access" onclick="document.getElementById(\'sfBookingInbox\')?.scrollIntoView({behavior:\'smooth\'})">📅 Private Booking Inbox</button><button type="button" class="access" onclick="document.getElementById(\'sfPressInbox\')?.scrollIntoView({behavior:\'smooth\'})">📄 Private Press Kit Requests</button><h2 id="sfMembershipHeading" tabindex="-1" style="scroll-margin-top:110px">👑 VIP & Member Management</h2><p>Find free accounts and manage VIP or Band Member access. Older accounts appear after their next sign-in. A membership record alone does not create a login.</p><button class="access" onclick="sfList()">Refresh accounts</button><div id="sfMembers"></div><form id="sfMemberForm"><label>Firebase user UID<input class="field" name="uid" required maxlength="128" autocomplete="off"></label><label>Display name (optional)<input class="field" name="displayName" maxlength="80"></label><label>Membership role<select class="field" name="role"><option value="free">Free Fan</option><option value="vip">VIP</option><option value="band">Band Member</option><option value="revoked">Revoked</option></select></label><button type="submit">Save membership</button></form><p id="sfAdminStatus" role="status"></p><h2>Coming next</h2><p>Bathroom Wall moderation • Frog Hole rewards • announcements • private invitations • VIP billing</p><p>VIP and Band Member records unlock the Frog Pit.</p>`)+logout+back;
 if(['denied','vip','band','free','revoked'].includes(state))return (k==='login'?'<p>Signed in. You can post on the Bathroom Wall.</p><button class="access" onclick="go(\'wall\')">Bathroom Wall</button>':'<p>Administrator access could not be verified. No private access granted.</p>')+logout+back;
-return `<form id="sfLogin"><label>Email<input class="field" name="email" type="email" autocomplete="username" required></label><label>Password<input class="field" name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button><p id="sfStatus" role="status"></p></form><button class="access" onclick="go('register')">Create free account</button>`+back;
+return `<form id="sfLogin"><label>Email<input class="field" name="email" type="email" autocomplete="username" required></label><label>Password<input class="field" name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button><p id="sfStatus" role="status" aria-live="polite"></p></form><button type="button" id="sfResetPassword" class="access">Forgot password? Send reset email</button><p id="sfResetStatus" role="status" aria-live="polite"></p><button class="access" onclick="go('register')">Create free account</button>`+back;
 }return null;};
 
 const roles=['free','vip','band','revoked'];
@@ -422,7 +422,44 @@ const oldRender=window.render;window.render=function(){const keep=location.hash=
 
 
 window.sfLogout=async()=>{try{await signOut(auth)}catch{alert('Sign out failed. Please retry.')}};
-document.addEventListener('submit',async e=>{if(!['sfLogin','sfRegister'].includes(e.target.id))return;e.preventDefault();const f=e.target,b=f.querySelector('button'),status=f.querySelector('[role=status]');b.disabled=true;const registering=f.id==='sfRegister';status.textContent=registering?'Creating account…':'Signing in…';try{if(registering)await createUserWithEmailAndPassword(auth,f.email.value,f.password.value);else await signInWithEmailAndPassword(auth,f.email.value,f.password.value);f.password.value='';}catch{status.textContent=registering?'Could not create your account. Try a stronger password, sign in if you already have an account, or retry your connection.':'Sign in failed. Check your credentials or connection.';b.disabled=false;}});
+function authFailure(error,action){
+ const raw=String(error?.code||'').replace(/^auth\//,'');
+ const code=/^[a-z0-9-]{1,60}$/.test(raw)?raw:'unknown';
+ if(['invalid-credential','invalid-login-credentials','wrong-password','user-not-found'].includes(code)&&action==='sign in')return 'Email or password was not accepted. Check the email address, or use Forgot password below.';
+ const messages={
+  'invalid-email':'Enter a valid email address.',
+  'network-request-failed':'Connection failed. Check your internet connection and try again.',
+  'too-many-requests':'Too many attempts. Wait a few minutes before trying again.',
+  'user-disabled':'This account is disabled. Contact Stickyfrog for help.',
+  'email-already-in-use':'An account already uses this email. Sign in or use Forgot password on the sign-in screen.',
+  'weak-password':'Choose a stronger password with at least 8 characters.',
+  'operation-not-allowed':'Email and password access is unavailable. Contact Stickyfrog for help.',
+ };
+ return messages[code]||'Unable to '+action+' ('+code+'). Share this error code with Stickyfrog for help.';
+}
+const resetNotice='If an account uses that email, a reset link will arrive shortly. Check your inbox and spam folder.';
+document.addEventListener('click',async e=>{
+ const b=e.target.closest?.('#sfResetPassword');if(!b||b.disabled||auth.currentUser)return;
+ const f=document.getElementById('sfLogin'),message=document.getElementById('sfResetStatus');if(!f||!message)return;
+ const email=f.elements.email;email.value=email.value.trim();
+ if(!email.value||!email.checkValidity()){message.textContent='Enter your account email above, then tap Forgot password again.';email.focus();return;}
+ const submit=f.querySelector('button[type=submit]');if(submit.disabled)return;
+ b.disabled=true;submit.disabled=true;f.querySelector('[role=status]').textContent='';message.textContent='Requesting a password reset email…';
+ try{await sendPasswordResetEmail(auth,email.value);message.textContent=resetNotice;}
+ catch(error){message.textContent=error?.code==='auth/user-not-found'?resetNotice:authFailure(error,'reset password');}
+ finally{b.disabled=false;submit.disabled=false;}
+});
+document.addEventListener('submit',async e=>{
+ if(!['sfLogin','sfRegister'].includes(e.target.id))return;e.preventDefault();
+ const f=e.target,b=f.querySelector('button'),status=f.querySelector('[role=status]');if(b.disabled||auth.currentUser)return;
+ const reset=document.getElementById('sfResetPassword');b.disabled=true;if(reset){reset.disabled=true;document.getElementById('sfResetStatus').textContent='';}
+ const registering=f.id==='sfRegister';status.textContent=registering?'Creating account…':'Signing in…';
+ try{
+  const email=f.elements.email.value.trim(),password=f.elements.password.value;
+  if(registering)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);
+  f.elements.password.value='';
+ }catch(error){status.textContent=authFailure(error,registering?'create account':'sign in');b.disabled=false;if(reset)reset.disabled=false;}
+});
 onAuthStateChanged(auth,user=>{const g=++generation;if(stopMember){stopMember();stopMember=null;}memberName='';accountSync={user:null,pending:false,message:''};state=user?'loading':'signedout';render();if(!user)return;registerSignedInAccount(user);stopMember=onSnapshot(doc(db,'members',user.uid),{includeMetadataChanges:true},record=>{if(g!==generation)return;if(record.metadata.fromCache)return;const data=record.data()||{};state=user.uid===ownerId&&data.role==='owner'?'owner':['vip','band','free','revoked'].includes(data.role)?data.role:'denied';memberName=typeof data.displayName==='string'&&data.displayName?data.displayName:'Frog fan '+user.uid.slice(0,6);render();},()=>{if(g===generation){state='denied';render();}});});
 render();
 } catch(e) { window.sfAccess=k=>['login','admin'].includes(k)?'<p>Firebase could not initialize. Reload and check your internet connection.</p>':null; render(); console.error(e); }

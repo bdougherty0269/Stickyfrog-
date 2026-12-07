@@ -10,7 +10,7 @@ const moduleSource = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
 const owner = html.match(/const ownerId='([^']+)'/)[1];
 const settle = async () => {for (let i = 0; i < 10; i++) await new Promise(setImmediate);};
 
-async function setup({failDirectory = false, directoryRead} = {}) {
+async function setup({failDirectory = false, directoryRead, authApi = {}} = {}) {
   const dom = new JSDOM('<main id="main"></main>', {url: 'https://example.invalid/#test', runScripts: 'outside-only'});
   const w = dom.window, auth = {currentUser: null}, writes = [], reads = [];
   const records = new Map([
@@ -44,6 +44,7 @@ async function setup({failDirectory = false, directoryRead} = {}) {
     setDoc: async (key, value) => {writes.push({key, value}); records.set(key, value);},
     onAuthStateChanged: (unused, callback) => {authChanged = callback;},
     onSnapshot: (key, options, callback) => {callback(snapshot(key)); return () => {};},
+    ...authApi,
   };
   await w.eval(`(async()=>{${moduleSource}\n})()`);
   function login(uid, email) {
@@ -135,5 +136,119 @@ test('delayed registration cannot display the previous account or write after an
   assert(!panel.textContent.includes('first@example.invalid'));
   assert.equal(h.records.has('fanAccounts/first'),false);
   assert.equal(h.records.has('fanAccounts/second'),true);
+  h.dom.window.close();
+});
+
+function showSignIn(h) {
+  h.login(null);
+  h.w.document.getElementById('main').innerHTML = h.w.sfAccess('login');
+  return h.w.document.getElementById('sfLogin');
+}
+
+test('sign-in distinguishes credential, connection and rate-limit failures without exposing private error details', async () => {
+  for (const [code, message] of [
+    ['auth/invalid-credential', /Email or password was not accepted/],
+    ['auth/wrong-password', /Email or password was not accepted/],
+    ['auth/user-not-found', /Email or password was not accepted/],
+    ['auth/network-request-failed', /Check your internet connection/],
+    ['auth/too-many-requests', /Wait a few minutes/],
+    ['auth/app-not-authorized', /app-not-authorized/],
+    ['auth/private@example.invalid', /unknown/],
+  ]) {
+    const h = await setup({authApi: {signInWithEmailAndPassword: async () => {throw Object.assign(Error('Private backend error'), {code});}}});
+    const f = showSignIn(h);
+    f.elements.email.value = 'fan@example.invalid';
+    f.elements.password.value = 'private password';
+    f.dispatchEvent(new h.w.Event('submit', {bubbles: true, cancelable: true}));
+    await settle();
+    const status = f.querySelector('[role=status]').textContent;
+    assert.match(status, message);
+    assert(!status.includes('Private backend error'));
+    assert(!status.includes('private password'));
+    assert(!status.includes('private@example.invalid'));
+    assert.equal(f.querySelector('button').disabled, false);
+    assert.equal(h.w.document.getElementById('sfResetPassword').disabled, false);
+    assert.equal(h.writes.length, 0);
+    h.dom.window.close();
+  }
+});
+
+test('sign-in trims the email, preserves the exact password and blocks overlapping reset requests', async () => {
+  let rejectSignIn;
+  const calls = [], resets = [];
+  const h = await setup({authApi: {
+    signInWithEmailAndPassword: (auth, email, password) => {calls.push({email, password}); return new Promise((resolve, reject) => {rejectSignIn = reject;});},
+    sendPasswordResetEmail: async (...args) => {resets.push(args);},
+  }});
+  const f = showSignIn(h);
+  f.elements.email.value = 'fan@example.invalid';
+  f.elements.password.value = ' password with spaces ';
+  f.dispatchEvent(new h.w.Event('submit', {bubbles: true, cancelable: true}));
+  h.w.document.getElementById('sfResetPassword').click();
+  assert.deepEqual(calls, [{email: 'fan@example.invalid', password: ' password with spaces '}]);
+  assert.equal(resets.length, 0);
+  rejectSignIn(Object.assign(Error(), {code: 'auth/invalid-credential'}));
+  await settle();
+  assert.equal(h.w.document.getElementById('sfResetPassword').disabled, false);
+  h.dom.window.close();
+});
+
+test('password reset requires an explicit click and a valid email, never a password or a membership write', async () => {
+  let finishReset;
+  const calls = [];
+  const h = await setup({authApi: {sendPasswordResetEmail: (auth, email) => {calls.push(email); return new Promise(resolve => {finishReset = resolve;});}}});
+  const f = showSignIn(h), button = h.w.document.getElementById('sfResetPassword');
+  assert.equal(calls.length, 0, 'rendering never sends an email');
+  button.click();
+  f.elements.email.value = 'not-an-email';
+  button.click();
+  assert.equal(calls.length, 0);
+  f.elements.email.value = 'fan@example.invalid';
+  assert.equal(f.elements.password.value, '');
+  button.click();
+  button.click();
+  assert.deepEqual(calls, ['fan@example.invalid']);
+  assert.equal(button.disabled, true);
+  assert.equal(f.querySelector('button').disabled, true);
+  finishReset();
+  await settle();
+  assert.match(h.w.document.getElementById('sfResetStatus').textContent, /If an account uses that email/);
+  assert.equal(button.disabled, false);
+  assert.equal(h.auth.currentUser, null);
+  assert.equal(h.writes.length, 0);
+  h.dom.window.close();
+});
+
+test('reset responses do not reveal account existence and connection errors remain actionable', async () => {
+  for (const code of [null, 'auth/user-not-found', 'auth/network-request-failed']) {
+    const h = await setup({authApi: {sendPasswordResetEmail: async () => {if (code) throw Object.assign(Error('Private backend error'), {code});}}});
+    const f = showSignIn(h);
+    f.elements.email.value = 'fan@example.invalid';
+    h.w.document.getElementById('sfResetPassword').click();
+    await settle();
+    const text = h.w.document.getElementById('sfResetStatus').textContent;
+    assert.match(text, code === 'auth/network-request-failed' ? /Check your internet connection/ : /If an account uses that email/);
+    assert(!text.includes('Private backend error'));
+    assert(!text.includes('user-not-found'));
+    assert.equal(h.w.document.getElementById('sfResetPassword').disabled, false);
+    assert.equal(h.writes.length, 0);
+    h.dom.window.close();
+  }
+});
+
+test('successful sign-in clears the password and recovery controls are absent for signed-in accounts', async () => {
+  const calls = [];
+  const h = await setup({authApi: {signInWithEmailAndPassword: async (auth, email, password) => {calls.push({email, password});}}});
+  const f = showSignIn(h);
+  f.elements.email.value = 'fan@example.invalid';
+  f.elements.password.value = 'private password';
+  f.dispatchEvent(new h.w.Event('submit', {bubbles: true, cancelable: true}));
+  await settle();
+  assert.equal(calls.length, 1);
+  assert.equal(f.elements.password.value, '');
+  h.login('fan', 'fan@example.invalid');
+  await settle();
+  assert(!h.w.sfAccess('login').includes('sfResetPassword'));
+  assert(!h.records.has('members/fan'));
   h.dom.window.close();
 });
