@@ -4,13 +4,13 @@ The first workshop foundation is implemented and verified. This is the current h
 
 | Priority | Implemented and verified | Still open |
 | --- | --- | --- |
-| Independent development | Project registry, repository/backend checks, distinct loopback preview origins, external-service blocking, unique demo emulator profiles | Logical isolation on one host; live Pages apps share a browser origin. Frantic Frog has no connected private repository |
-| GitHub/Firebase integration | Both repos accept commits/PRs; live Firebase OIDC/rules audit succeeded with four tested rules permissions | Frantic Frog repository creation still needs owner access; Firebase provider/billing metadata denied |
-| Automated testing | Protected main branches require named CI checks and PRs; 62 Stickyfrog application checks, 3 RigWatch UI tests, 4 toolkit safety/restore tests, syntax parser test; six Firebase rules regression groups | Backend data recovery and private Frantic Frog CI remain separate work; current public-repo gates are enforced |
+| Independent development | Project registry, repository/backend checks, distinct loopback preview origins, external-service blocking, unique demo emulator profiles | Logical isolation on one host; live Pages apps share a browser origin. Frantic Frog remains private and has no deployed backend |
+| GitHub/Firebase integration | All three repositories accept commits/PRs; Frantic Frog is verified private; live Firebase OIDC/rules audit succeeded with four tested rules permissions | Frantic Frog private rulesets require an upgrade; Firebase provider/billing metadata denied |
+| Automated testing | Public main branches require named CI checks and PRs; Frantic Frog source/tool checks passed locally; 62 Stickyfrog application checks, 3 RigWatch UI tests, 4 toolkit safety/restore tests, syntax parser test; six Firebase rules regression groups | Frantic Frog has no enforced branch rule or hosted CI; private usage/spending controls are unknown |
 | Deployment | Existing Pages deployment verified for both; tooling changes merged after exact-SHA checks; legacy Firebase repairs made manual-only and main-scoped | No new unattended backend deployment. Review/test current rule baseline before publishing |
 | Diagnostics | Project doctor, known privileged-key pattern checks, actual workflow logs/results, read-only Firebase audit, function-source comparison, dependency audit gate | Pattern scan is not a complete security/history audit; 14 moderate development dependency advisories remain |
-| Recovery | Full Git source restore drills passed for both repositories; recovery branches, receipts, exact rules snapshot and recovered Frogography source committed | Full database/Auth/media/phone-data recovery and independent durable source archive not established |
-| Reuse and continuity | Versioned toolkit, runbook, change/incident/new-project templates, AGENTS.md and append-only recovery logs | Frantic Frog repository setup requires separate account/settings access |
+| Recovery | Full Git source restore drills passed for both public repositories; Frantic Frog local source snapshot restore passed; recovery branches and scoped receipts committed | Full database/Auth/media/phone-data recovery and independent durable source archive not established |
+| Reuse and continuity | Versioned toolkit, runbook, change/incident/new-project templates, AGENTS.md and append-only recovery logs | Private hosted CI/protection and full data recovery remain separate access/cost boundaries |
 
 ## Verified milestones
 
@@ -23,9 +23,13 @@ The first workshop foundation is implemented and verified. This is the current h
 
 ## Frantic Frog
 
-Both retrieved offline prototypes passed syntax and project/credential-pattern checks: `Frantic_Frog_Joint_Lab_v1_2.html` and `frantic_frog_motion_studio_v0_9_4_full_cast_review.html`. They are separate experiments, not a verified integrated production release. Their artwork remains private in the original saved files. Use the `frantic-frog` workshop profile with `--root` pointing at the originals; do not import art into either public app repo.
+The separate [private repository](https://github.com/bdougherty0269/Frantic-Frog) is connected and its workshop baseline merged through [PR #1](https://github.com/bdougherty0269/Frantic-Frog/pull/1). Both existing offline prototypes and their embedded artwork are preserved byte for byte in that repository. They remain separate experiments, not a verified integrated production release. No private artwork or original source was copied into either public application repository.
 
-## Required checks are enforced
+Local source integrity, known credential/project checks, 4 toolkit safety/restore tests, the parser regression and both HTML syntax checks passed. A local snapshot containing the prototypes restored through a fresh mirror with fsck/ref verification; this does not establish remote-history or browser-local data recovery. Exact private evidence, recovery entries F001–F003, the candidate/tree/merge record and same-provider recovery branch are retained in Frantic Frog.
+
+Use its local check command and isolated preview on 4313. Demo emulator configuration remains separate on 8183/9193. No production backend or public site was added. GitHub returns a paid-upgrade requirement for private rulesets; main is unprotected. Hosted usage/spending controls are unknown, so no active workflow is installed. Use local checks and procedural PRs; do not make the repository public or purchase an upgrade to get past the restriction.
+
+## Required checks are enforced for the public apps
 
 Both saved rulesets have been independently read back and main reports protected=true in each repository:
 
@@ -40,7 +44,7 @@ Stickyfrog's first normal protected checkpoint merged through [PR #10](https://g
 
 ## Next work at the access boundary
 
-1. Create a separate private Frantic Frog repository and verify the existing connection can reach it. Repository creation is not exposed by the current connector; it requires an owner action. Keep original artwork private and do not activate private hosted workflows until quotas/no-cost behavior are verified.
+1. Frantic Frog's private repository setup is complete. Enforced private rulesets are blocked by a paid-plan requirement, and hosted automation awaits verified usage/spending controls. Keep local verification and procedural PRs; no upgrade, public artwork workaround or metered runner is authorized.
 2. Establish private data/media/auth backups and real restore tests, respecting current data-access restrictions and checking quota/billing first. Do not enable managed exports or paid backups under the no-cost instruction.
 3. Put source bundles in an independent durable destination and verify a later restore from that copy. Temporary drill bundles and same-account recovery branches alone do not provide that protection.
 

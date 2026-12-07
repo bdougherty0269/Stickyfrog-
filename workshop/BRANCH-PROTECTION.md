@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | bdougherty0269/Stickyfrog- | main | Stickyfrog workshop; Stickyfrog Firebase rules | Active ruleset 28928619; full saved policy read back |
 | bdougherty0269/RigWatch | main | RigWatch workshop | Active ruleset 28930072; full saved policy read back |
+| bdougherty0269/Frantic-Frog (private) | main | Local checks only | Unprotected; private rulesets return 403 with a paid-upgrade requirement |
 
 Both saved policies require PRs, current-branch testing and their exact named GitHub Actions checks (integration 15368). Both require 0 human approvals, block deletions and force pushes, have no bypass actors and report current_user_can_bypass=never. Main reports protected=true in both repositories. Stickyfrog's complete readback is in evidence/stickyfrog-main-protection.json; RigWatch's is in its own workshop/evidence/rigwatch-main-protection.json. GitHub settings writes remain owner actions.
 
@@ -20,6 +21,10 @@ The owner already completed RigWatch using the manual form. The following proced
 5. Read back the saved rule and main's protected status before marking it complete. A prepared file or imported form alone does not enable protection.
 
 For a new manual setup, create a branch ruleset with those same settings. Do not add overlapping rules to an already protected branch. A classic branch protection rule can enforce the equivalent requirements if needed.
+
+## Private Frantic Frog boundary
+
+The private workshop baseline is saved and locally checked, but the current plan rejects private rulesets with an upgrade requirement. No upgrade or visibility change is authorized. No active hosted workflow is installed because account usage/spending controls remain unverified. Use task branches, local checks and PR verification records; this is procedural and can be bypassed by a writer. Do not describe Frantic Frog as protected or send its artwork to public CI. Public-app enforcement below is unchanged.
 
 ## Normal work after protection
 
