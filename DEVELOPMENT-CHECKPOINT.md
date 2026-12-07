@@ -1,3 +1,15 @@
+# Evan cannot reach sign-in — GitHub 404 identified December 7, 2026
+
+Brian clarified Evan cannot sign in, then supplied the exact failure: "error 404 no GitHub page". This changes the immediate diagnosis: Evan is failing to reach the app, and no rejected password or Firebase sign-in error has been established. Do not assume successful Evan sign-in, a bad password, or directory-write denial from the earlier missing account.
+
+Verified in the cloud browser that https://bdougherty0269.github.io/Stickyfrog-/?v=signin-dec7#login loads "Stickyfrog Official" and visibly shows Sign In, Email, Password, Sign in, and Create free account. Marked this working tab as a deliverable. Give Brian this exact verified link to pass to Evan. Next: confirm Evan can reach these fields and sign in with his existing account; then check identity registration and Brian's refreshed VIP/member list. If he still gets a 404, obtain the exact failing address or a screenshot with the address visible. Do not request or store his password.
+
+Code inspection also found a generic authentication error handler and no password-reset option. Before edits, Brian's concrete 404 answer redirected the work to the page URL. No sign-in code, recovery email, role, rules, IAM permission, or database record was changed. Local branch signin-recovery-dec7 was prepared from main at 994a5dede1f9f374fb4a7a886cdba7e5c0fe2986 but contains no product changes. Earlier read-only targeted lookup of the supplied email in private press-kit requests returned no UID; no data was changed.
+
+Preserve all existing features, the private directory, Stickyfrog identity wording, the press-kit hold, and no additional costs.
+
+---
+
 # Missing free account — diagnostics live and verified December 6, 2026
 
 Recovered after another chat reset. Update `7bed45046ab382ee2e248bf6229bf1a975b456ed` is already published; no duplicate implementation or rule publication was needed. GitHub Pages run `47724442796` succeeded for that exact commit. Account discovery/membership run `47724444487`, Frog Live run `47724444404`, and Frog Drop run `47724444476` all completed successfully.
