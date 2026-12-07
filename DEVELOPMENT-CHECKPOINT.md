@@ -1,3 +1,17 @@
+# Free account discovery — frontend connected December 6, 2026
+
+Brian could not find his son Evan in Manage VIP & Members. The previous live list queried only /members, so an existing free Authentication account without a membership document was absent. The supplied email was used as task context only and was not stored in public source or logs. Evan's actual Authentication record has not been inspected or upgraded in this session.
+
+The private identity-directory rules prepared at `94af1f104375baa9c3a2e5a9e74504e937c68cb1` were successfully tested, published and verified in workflow run `47718512156`, job `146300387771`. Logs confirm identity validation, self/administrator privacy, denied self-promotion and existing member/Pit/Wall/Watch/suggestion/cooldown behavior. The optional existing-account import returned HTTP 400 with zero imported; do not claim existing Authentication users were imported. No IAM change was made.
+
+Connected account-directory.mjs to the actual Firebase module. Every fresh signed-in session syncs only its own token-backed email, verification status and display name into /fanAccounts; this does not create or change a membership role. Directory failure does not block sign-in or existing access. The administrator list merges those identities with existing /members records, supports email/name/account-ID search, and fills the existing membership form. An explicit confirmed Save membership remains necessary to grant VIP or Band Member access. The protected administrator stays Stickyfrog. Request generation and authorization checks discard stale list responses.
+
+Local verification: all six account-discovery/unit/actual-app-module integration tests passed, including free sign-in registration, directory failure, email selection, explicit VIP save and denied fan list/save. The ten existing Frog Live/Frog Drop DOM checks passed, and all inline scripts parse. Added separate frontend CI so the already-published rules do not need re-publication.
+
+Next: verify Pages publication and live asset bytes for this frontend update. Then Evan must open the updated app and sign out/back in once using his existing account. Brian can select Refresh accounts, search Evan's supplied email, Edit membership, choose VIP and Save membership. Do not claim that Evan's real record or Brian's authenticated save was tested. Preserve the press-kit hold and all existing features; no paid service added.
+
+---
+
 # VIP and member management shortcuts — published December 6, 2026
 
 Recovered Brian's latest request after a chat reset: a button leading to the controls for upgrading an existing free account to VIP or Band Member. Implementation was already committed on main as `4266afb7f24c496282f16b46ce24db473f39453f` (Add administrator shortcuts to VIP and member management); no duplicate app edit was needed.
