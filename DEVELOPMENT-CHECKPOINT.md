@@ -1,3 +1,15 @@
+# Frog Drop save feedback — prepared December 7, 2026
+
+Brian supplied screenshot 1000011134.png showing All rewards selected, 0 rewards, and the Save private draft button. He confirmed tapping Save causes no visible change and that he DID type a Reward name. Do not attribute this real-account failure to an empty name. The earlier read-only database check returned no reward records; no saved/issued reward is established.
+
+Reproduced two ways the old UI could appear silent without establishing Brian's specific cause: browser validation prevented a request while the tracker stayed at 0; and a synchronous preparation exception escaped before saving. A fully populated synthetic owner form did reach Save in local tests. Added a persistent status immediately above Save for native validation (named field), request progress/errors, success, and sanitized synchronous preparation failures. Form values and the same draft reference survive a failed request. Successful Save selects the first Private drafts page so the saved draft is visible; Issue drop remains a separate explicitly confirmed action. Updated the script version URL so refreshed clients fetch the change.
+
+Three new regression groups failed against the old behavior, then passed after the change. All 62 local account-directory/actual-app, booking, press-kit, Frog Live and Frog Drop handler/UI checks pass. The optional Chromium mobile smoke run could not launch (exit 127); it supplies no browser verification. No real reward was created, issued, claimed or fulfilled, and no backend, permissions or Firebase rule changed.
+
+Next: publish the frontend feedback update, verify CI/Pages/live bytes, then have Brian refresh and tap Save once. Obtain the new message directly above the green button. The underlying cause on his phone and successful real owner Save/Issue remain unresolved. Preserve private identities, manual rewards, existing working features, the press-kit hold and no additional costs.
+
+---
+
 # Frog Drop reward save — reported failure under investigation, December 7, 2026
 
 Brian reports he chose Evan and saved a reward, but Evan could not see it. Do not mark Frog Drop owner live acceptance complete. The previously confirmed VIP/Pit repair stays closed.
