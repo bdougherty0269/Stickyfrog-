@@ -12,3 +12,6 @@ firebase/ci/*-context.json
 firebase/ci/backup/
 workshop/local/
 *.bundle
+
+*-debug.log
+firebase-debug.log

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07",
+  "initial": {
+    "critical": 1,
+    "high": 11,
+    "moderate": 14
+  },
+  "current": {
+    "info": 0,
+    "low": 0,
+    "moderate": 14,
+    "high": 0,
+    "critical": 0,
+    "total": 14
+  },
+  "scope": "Development tooling only; production browser dependencies unchanged.",
+  "remaining": "14 moderate advisories need separate applicability review; this is not a zero-vulnerability claim."
+}

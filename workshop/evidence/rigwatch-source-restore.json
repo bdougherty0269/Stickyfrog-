@@ -1,0 +1,6 @@
+{
+  "bundle_sha256": "1754b695032f2f02263122d85fcf043a686b9fab30ee084abcda8de929a33ee6",
+  "head": "321e5be31d0aa96839dc16fcb52dba1f2350b225",
+  "restore": "passed: fresh mirror clone, git fsck and all refs match",
+  "scope": "Committed Git source only; excludes database rows, auth users, storage objects, secrets and phone data."
+}

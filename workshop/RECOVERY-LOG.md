@@ -22,3 +22,20 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - Restricted existing credential workflows to this repository/main and made historical Firebase workflows manual-only. This prevents committing their workflow files from rerunning an old production repair. Added separate credential-free CI and a new read-only Firebase audit.
 - Added a Firebase dependency lockfile; local Node is 24 while historical Firebase dependencies target Node 22. CI explicitly uses Node 22. No dependency upgrade was requested.
 - No application asset, database row, storage object, membership, reward or production rule changed. Full source restore drills, remote CI/Pages, current Firebase permissions/snapshot and browser settings access remain to verify.
+
+## W003 — Remote integration and source recovery verified — 2026-12-07
+
+- Stickyfrog PR #6 merged as `2d6b23f0251863e1ae40542ab0857bb987686fd6` after candidate CI `47797882536` succeeded. Main workshop check `47798019439` also succeeded. RigWatch PR #1 merged as `abd0873362da167893b25bec050cf5a1722fbb35` after candidate CI `47797950260` succeeded; main CI `47798161881` succeeded.
+- Exact live static bytes matched all 9 registered Stickyfrog assets and RigWatch index.html after the merges. No application source changed. Pages status still must be recorded for the tooling commit separately.
+- Full Git source bundles restored into fresh temporary mirrors. `git fsck --full` succeeded and every ref matched for both projects. Hash receipts are committed under evidence. Bundles used for the drill are temporary; no permanent independent/off-provider archive has been established.
+- Permanent GitHub recovery refs `recovery/pre-workshop-20261207` point to both initial main commits. These share the same GitHub account failure risk.
+- Fresh Firebase OIDC/read-only audit `47798019448` succeeded. Current rules snapshot SHA256 `e3ad9f8f9f707bed39c16353e2b98e5e1eb8aedfe521745f9b31368c70cb073a` was retrieved exactly and saved as source. Tested grants: rulesets.get/create, releases.get/update only. Tested record/Auth permissions were not granted; provider and billing reads returned 403. No credential expansion attempted.
+- Browser fallback confirms GitHub settings needs a separate sign-in. No protection settings changed. Full backend data backup, Frantic Frog repository creation and provider/billing visibility remain genuine access/cost blockers.
+- Production Pages paths share the same browser origin; local workshop ports are separate origins. Do not claim full production-browser isolation.
+
+## W004 — Repeatable Firebase rules tests and development dependency repair — 2026-12-07
+
+- Six privacy/behavior regression groups (7 Node test results including their parent) passed against the exact live rules snapshot using only `demo-stickyfrog-workshop` at 127.0.0.1:8181. Covered private identities, denied self-promotion, suggestions/cooldown, VIP chat names/roles, wall moderation, consent/page counters and default denial. No production writes.
+- npm audit found 1 critical, 11 high and 14 moderate findings in the original development tool dependency tree. Updated development-only Firebase tooling to CLI 15.38.1 / SDK 13.4.0 / rules-unit-testing 6.0.0 after checking official releases. Exact overrides grpc-js 1.14.7 and tar 8.1.4 remove remaining high findings.
+- Fresh dependency audit: 0 critical, 0 high, 14 moderate. Rules regression suite passed again with the final locked dependencies. Remaining moderate advisories and tar-major override applicability are documented; no zero-vulnerability claim. Production browser imports are unchanged.
+- Added credential-free recurring emulator CI with a high/critical dependency gate. New remote Node 22 verification and merge are pending.
