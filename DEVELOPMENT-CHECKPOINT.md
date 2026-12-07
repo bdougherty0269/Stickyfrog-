@@ -1,3 +1,17 @@
+# Missing free account — diagnostics live and verified December 6, 2026
+
+Recovered after another chat reset. Update `7bed45046ab382ee2e248bf6229bf1a975b456ed` is already published; no duplicate implementation or rule publication was needed. GitHub Pages run `47724442796` succeeded for that exact commit. Account discovery/membership run `47724444487`, Frog Live run `47724444404`, and Frog Drop run `47724444476` all completed successfully.
+
+Independently fetched the live index.html and account-directory.mjs over HTTPS with fresh version queries: both HTTP 200 and exact byte matches with the published update. index.html: 2523847 bytes, Git blob `837f2eff11592f55214c97dac311c5af00ab1d57`, SHA256 `f0db058bef563b823f3737003f45e10b75299e1a5cc4fd81e89c918ae2dfb5ab`. The Your account panel and Refresh account listing handler are present in the live source.
+
+Read-only inspection run `47724444548`, job `146319339254`, succeeded. It confirms the active private account-directory rules exactly include the expected fragment and the administrator identity matches. Live rules SHA256: `e3ad9f8f9f707bed39c16353e2b98e5e1eb8aedfe521745f9b31368c70cb073a`. The deployment service has none of the checked Firebase Authentication read or Firestore entity read/create/update/delete IAM permissions; its directory probe returned HTTP 403. This explains the blocked service-side import/testing route but does not establish the cause of Evan's signed-in directory failure. Inspection made zero production writes. No IAM grant, account import, membership change, or additional rules deployment was performed.
+
+Next required real-account check: Evan opens https://bdougherty0269.github.io/Stickyfrog-/?v=7bed450#membership while signed in and taps Refresh account listing under Your account. Ask Brian for the exact resulting message. If listing succeeds, Brian refreshes Manage VIP & Members and searches Evan's already-supplied email. If it fails, use the displayed read/write error code; the current user's own account ID is available privately on that screen for the existing administrator form. Do not repeat blind sign-out instructions. Evan's actual account has not been inspected, listed, or upgraded in this verification. Preserve private identities, Stickyfrog identity wording, all existing functionality, the press-kit hold, and no additional costs.
+
+This publication verification supersedes the pending publish step below.
+
+---
+
 # Missing free account — private diagnostics prepared December 6, 2026
 
 Recovered after Brian reported another chat reset. Evan was still missing after sign-out/sign-in; do not treat the earlier publication checkpoint as successful account discovery. Current recovered main: `7d7aa1790a1ea89e56732a88f96dbc8f25c7264d`.
