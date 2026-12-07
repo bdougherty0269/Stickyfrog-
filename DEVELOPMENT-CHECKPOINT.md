@@ -1,3 +1,15 @@
+# Frog Pit sending — publication verified, December 7, 2026
+
+Recovered after Brian reported another chat reset. The frontend repair was already committed as `1469142aaa7e8c4516aec29fccc68139651000ab`; no duplicate product edit or Firebase publication was necessary.
+
+Verified completed workflows for that exact commit: Pages `47760681585`, Account discovery and membership controls `47760682765`, Frog Live `47760682779`, and Frog Drop `47760682761` all succeeded. Independently fetched the live app over HTTPS: HTTP 200, 2527342 bytes, Git blob `c939598994801ea5d2cb7710c6a3f4fcb7016a32`, SHA256 `a67a88b3d74ad01a70ecfc285aaccee15d2c8c1a852178748909724ed06430ba`. This matches the main-branch index.html blob exactly, including the VIP/Band save validation and explicit missing-name chat feedback.
+
+Brian's report establishes that Evan's VIP access permits entry to Frog Pit; he also confirmed the membership Display name is blank. Next real-account step: Brian opens Manage VIP & Members → Evan → Edit membership, enters Display name Evan, retains VIP, saves and confirms. Evan then reopens Frog Pit and sends a test message. Actual membership editing and successful real message sending have not been observed or performed in this recovery; do not claim those steps completed until Brian confirms.
+
+No production membership record, authentication setting, Firebase rule, IAM permission, server function or paid service changed. Preserve all existing functionality, private identities, Stickyfrog wording and the press-kit hold. This supersedes the pending publication step below.
+
+---
+
 # Frog Pit sending — blank member name confirmed, December 7, 2026
 
 Brian reports Evan can enter/read Frog Pit after the VIP upgrade, but screenshot 1000011128.jpg shows Send failed. Brian confirmed Evan's saved membership Display name is blank. This is a distinct send issue; the access upgrade is accepted as working. The published-rules artifact from directory publication 47718512156 has SHA256 e3ad9f8f9f707bed39c16353e2b98e5e1eb8aedfe521745f9b31368c70cb073a and requires non-owner Pit names to equal a nonempty saved membership displayName. The app instead generated a fallback when that name was empty. This explains readable VIP chat with rejected messages.
