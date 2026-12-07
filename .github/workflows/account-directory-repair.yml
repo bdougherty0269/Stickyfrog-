@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/account-directory-repair.yml', 'firebase/ci/account-directory-repair.mjs']
+    paths: ['.github/workflows/account-directory-repair.yml', 'firebase/ci/account-directory-repair.mjs', 'firebase/ci/account-signin-live-check.mjs']
 permissions:
   contents: read
   id-token: write
@@ -27,13 +27,8 @@ jobs:
           workload_identity_provider: projects/982422879323/locations/global/workloadIdentityPools/stickyfrog-github/providers/github-actions
           service_account: stickyfrog-github-deploy@stickyfrog-official.iam.gserviceaccount.com
           token_format: access_token
-      - name: Import and verify private identities without changing access
+      - name: Verify real sign-in identity storage and privacy
         working-directory: firebase/ci
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: node account-directory-repair.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: account-directory-repair-summary
-          path: firebase/ci/directory-repair-summary.json
-          if-no-files-found: error
+        run: node account-signin-live-check.mjs
