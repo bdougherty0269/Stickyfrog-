@@ -1,3 +1,11 @@
+# Frog Pit sending — Brian confirms success, December 7, 2026
+
+After the verified live display-name repair and instructions to save Evan's membership Display name while retaining VIP, Brian replied: "It worked". Record this as user acceptance that Evan can now send in Frog Pit; his entry/read access was already confirmed. The real-account sending issue is closed. Do not restart password recovery, account discovery, membership upgrade or missing-name diagnosis without a new failure.
+
+This confirmation is Brian's report, not an independently observed message or database inspection. No code, security rules, IAM permissions or real account records were changed in this checkpoint update. Preserve existing functionality, private identities, Stickyfrog wording, the press-kit hold and no additional costs.
+
+---
+
 # Frog Pit sending — publication verified, December 7, 2026
 
 Recovered after Brian reported another chat reset. The frontend repair was already committed as `1469142aaa7e8c4516aec29fccc68139651000ab`; no duplicate product edit or Firebase publication was necessary.
