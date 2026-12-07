@@ -2,9 +2,7 @@ name: Workshop Firebase emulator regressions
 on:
   push:
     branches: [main]
-    paths: ['firebase/**', 'workshop/evidence/firebase-audit.json', 'index.html', '.github/workflows/workshop-rules.yml']
   pull_request:
-    paths: ['firebase/**', 'workshop/evidence/firebase-audit.json', 'index.html', '.github/workflows/workshop-rules.yml']
 permissions:
   contents: read
 concurrency:
@@ -12,6 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   rules:
+    name: Stickyfrog Firebase rules
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
