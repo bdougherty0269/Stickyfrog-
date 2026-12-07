@@ -58,3 +58,11 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - Development tooling audit: 0 critical, 0 high, 14 moderate findings after the documented dependency repair. This is not a complete production security assessment.
 - Resume with `workshop/CURRENT-STATUS.md`, `workshop/ACCESS-AND-COSTS.md` and this log on current main. Next task is the GitHub settings sign-in/access boundary for enforced branch protection and a separate private Frantic Frog repository. Do not restart completed app repairs or import original artwork into public repositories.
 - Still open: full private database/Auth/media and phone-data backups with a tested restore; a durable independent source archive; provider/billing visibility. Production Pages apps share one browser origin; local preview origins are separate. No new paid service, broader IAM grant or backend/data mutation was performed. Continue workshop setup before resuming individual app development.
+
+## W007 — Continued to GitHub sign-in boundary — 2026-12-07
+
+- Resumed from W006 and read the current recovery/access documents. The browser is signed out of GitHub; repository settings still require a separate authenticated session.
+- Opened the GitHub sign-in page for the existing Stickyfrog repository settings. Username/password fields rendered first; Google, Apple and passkey alternatives appeared afterward.
+- Automatic browser security review rejected the proposed credential prompt because it omitted those additional sign-in methods. The rejection occurred before a user prompt or credential submission; it was not a user refusal. No authentication success, branch protection or new repository is established.
+- Preserved the sign-in page and prepared a direct user authentication handoff. Next: Brian completes sign-in in that handed-off browser; then verify the authenticated account and continue the authorized protection/private-repository setup. Do not request passwords or verification codes in chat or broaden connector/IAM credentials.
+- No application source, production data, cloud setting, access grant, billing setting or backend deployment changed. All previously recorded workshop results and remaining backup/cost limitations still apply.
