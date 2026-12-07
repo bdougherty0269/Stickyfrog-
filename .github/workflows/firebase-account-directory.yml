@@ -1,9 +1,6 @@
 name: Verify and publish private account directory
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['firebase/account-directory.rules.fragment', 'firebase/ci/account-directory-rules.mjs', 'firebase/ci/account-directory-test.mjs']
 permissions:
   contents: read
   id-token: write
@@ -12,6 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   directory:
+    if: github.repository == 'bdougherty0269/Stickyfrog-' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,7 +45,7 @@ jobs:
       - name: Test identity privacy, denied role changes and existing features
         working-directory: firebase/ci
         run: |
-          npm install --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npx firebase emulators:exec --project demo-stickyfrog-ci --only firestore "node account-directory-test.mjs"
       - name: Publish exact tested rules
         working-directory: firebase/ci

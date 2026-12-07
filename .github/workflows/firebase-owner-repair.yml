@@ -1,9 +1,6 @@
 name: Verify and repair Firebase owner ID
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/firebase-owner-repair.yml', 'firebase/ci/owner-rules.mjs', 'firebase/ci/owner-access-test.mjs']
 permissions:
   contents: read
   id-token: write
@@ -12,6 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   repair:
+    if: github.repository == 'bdougherty0269/Stickyfrog-' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,7 +42,7 @@ jobs:
       - name: Reproduce owner denial and test candidate permissions
         working-directory: firebase/ci
         run: |
-          npm install --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
           npx firebase emulators:exec --project demo-stickyfrog-ci --only firestore "node owner-access-test.mjs"
       - name: Publish exact tested candidate and verify release
         working-directory: firebase/ci

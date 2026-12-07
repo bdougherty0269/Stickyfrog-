@@ -1,0 +1,82 @@
+{
+  "booking-requests": {
+    "version": 1,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "files": [
+      {
+        "path": "supabase/functions/booking-requests/index.ts",
+        "sha256": "f323ba4044343f54675e48012da3c6a74de23c7c86a8d9671c3d51a11abc5800",
+        "matches_git_worktree": true
+      },
+      {
+        "path": "supabase/functions/booking-requests/core.mjs",
+        "sha256": "4a16672aafa964ffa38af904bfac6570cc03e444344c419fec5480147707719c",
+        "matches_git_worktree": true
+      }
+    ]
+  },
+  "press-kit-requests": {
+    "version": 1,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "files": [
+      {
+        "path": "supabase/functions/press-kit-requests/index.ts",
+        "sha256": "f4ab14c1511e2296444dce6b50cbad7693549e8c95e2452f7cad4e8dcfa682ba",
+        "matches_git_worktree": true
+      },
+      {
+        "path": "supabase/functions/press-kit-requests/core.mjs",
+        "sha256": "c9f25c28d06692d4ec803f497a24e90dd2e70d362bb94b1f90abf07f1250dbea",
+        "matches_git_worktree": true
+      }
+    ]
+  },
+  "frog-live": {
+    "version": 1,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "files": [
+      {
+        "path": "supabase/functions/frog-live/index.ts",
+        "sha256": "dd6a8a1ec48ee445c84ef3f9ee8d4ffafd633864a34c068f2be23a137cb15f20",
+        "matches_git_worktree": true
+      },
+      {
+        "path": "supabase/functions/frog-live/core.mjs",
+        "sha256": "052cc7ce7fca1691e21352593d211eeaa4a5481efeb6dd31e93bf7ead7ca346d",
+        "matches_git_worktree": true
+      }
+    ]
+  },
+  "frog-drop": {
+    "version": 1,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "files": [
+      {
+        "path": "supabase/functions/frog-drop/index.ts",
+        "sha256": "4d976215408123be2a3053a7a7721e90beabb0611e7ced0e3d86e41e8510cc86",
+        "matches_git_worktree": true
+      },
+      {
+        "path": "supabase/functions/frog-drop/core.mjs",
+        "sha256": "4807ee1dc1ff12b274fbbbec7f2be1e52e0906fa6dc90824487a8a2a39fe92ef",
+        "matches_git_worktree": true
+      }
+    ]
+  },
+  "frogography-auth": {
+    "version": 3,
+    "status": "ACTIVE",
+    "verify_jwt": false,
+    "files": [
+      {
+        "path": "supabase/functions/frogography-auth/index.ts",
+        "sha256": "a68dcb92e4c8c364fa771f54fc856eea8706d4d62facd13931aba838c03f2e6a",
+        "matches_git_worktree": true
+      }
+    ]
+  }
+}

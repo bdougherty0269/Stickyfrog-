@@ -1,9 +1,6 @@
 name: Inspect existing account discovery
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/account-directory-repair.yml', 'firebase/ci/account-directory-repair.mjs', 'firebase/ci/account-signin-live-check.mjs', 'firebase/ci/account-directory-diagnose.mjs']
 permissions:
   contents: read
   id-token: write
@@ -12,6 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   repair:
+    if: github.repository == 'bdougherty0269/Stickyfrog-' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
