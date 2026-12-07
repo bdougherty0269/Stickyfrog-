@@ -5,8 +5,8 @@ The first workshop foundation is implemented and verified. This is the current h
 | Priority | Implemented and verified | Still open |
 | --- | --- | --- |
 | Independent development | Project registry, repository/backend checks, distinct loopback preview origins, external-service blocking, unique demo emulator profiles | Logical isolation on one host; live Pages apps share a browser origin. Frantic Frog has no connected private repository |
-| GitHub/Firebase integration | Both repos accept commits/PRs; live Firebase OIDC/rules audit succeeded with four tested rules permissions | GitHub settings/sign-in; Firebase provider and billing metadata denied |
-| Automated testing | 62 Stickyfrog application checks, 3 RigWatch UI tests, 4 toolkit safety/restore tests, syntax parser test; six Firebase rules regression groups | Main branches do not yet enforce required checks |
+| GitHub/Firebase integration | Both repos accept commits/PRs; live Firebase OIDC/rules audit succeeded with four tested rules permissions | RigWatch protection and Frantic Frog repository setup still need owner settings access; Firebase provider/billing metadata denied |
+| Automated testing | 62 Stickyfrog application checks, 3 RigWatch UI tests, 4 toolkit safety/restore tests, syntax parser test; six Firebase rules regression groups | Stickyfrog main now enforces both named checks; RigWatch enforcement remains pending |
 | Deployment | Existing Pages deployment verified for both; tooling changes merged after exact-SHA checks; legacy Firebase repairs made manual-only and main-scoped | No new unattended backend deployment. Review/test current rule baseline before publishing |
 | Diagnostics | Project doctor, known privileged-key pattern checks, actual workflow logs/results, read-only Firebase audit, function-source comparison, dependency audit gate | Pattern scan is not a complete security/history audit; 14 moderate development dependency advisories remain |
 | Recovery | Full Git source restore drills passed for both repositories; recovery branches, receipts, exact rules snapshot and recovered Frogography source committed | Full database/Auth/media/phone-data recovery and independent durable source archive not established |
@@ -27,11 +27,11 @@ Both retrieved offline prototypes passed syntax and project/credential-pattern c
 
 ## Required-check setup update
 
-The checks now have explicit names: **Stickyfrog workshop**, **Stickyfrog Firebase rules**, and **RigWatch workshop**. The Firebase check runs on every PR/main push, including unrelated documentation changes. Setup and verification steps are in [BRANCH-PROTECTION.md](BRANCH-PROTECTION.md). Check preparation is published; branch enforcement remains unverified. The owner will apply the settings directly in his phone browser after the shared-browser touch controls failed.
+The checks now have explicit names: **Stickyfrog workshop**, **Stickyfrog Firebase rules**, and **RigWatch workshop**. The Firebase check runs on every PR/main push, including unrelated documentation changes. Setup and verification steps are in [BRANCH-PROTECTION.md](BRANCH-PROTECTION.md). Stickyfrog's active ruleset 28928619 has been read back and verified: exact main target, both GitHub Actions checks, up-to-date testing, mandatory PR, no required human approval, no bypass, and blocked deletion/force pushes. Main reports protected=true. RigWatch protection remains pending. Disabled import templates shorten the remaining owner setup.
 
 ## Next work at the access boundary
 
-1. Obtain a separate signed-in GitHub settings session, then enforce the tested checks on both main branches. The connected app can commit code but does not expose repository settings administration. Do not create a broader access token just to bypass this limitation.
+1. Apply and verify the prepared RigWatch import template from the owner's phone browser. Stickyfrog is protected and the connected app cannot bypass it. Repository settings writes still require owner action; no broader token is needed.
 2. Create a separate private Frantic Frog repository and verify the existing connection can reach it. Do not activate private hosted workflows until quotas/no-cost behavior are verified.
 3. Establish private data/media/auth backups and real restore tests, respecting current data-access restrictions and checking quota/billing first. Do not enable managed exports or paid backups under the no-cost instruction.
 4. Put source bundles in an independent durable destination and verify a later restore from that copy. Temporary drill bundles and same-account recovery branches alone do not provide that protection.

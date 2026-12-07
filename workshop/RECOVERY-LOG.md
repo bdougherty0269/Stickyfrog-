@@ -83,3 +83,14 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - Current main metadata still reports protected=false. The named jobs are available; enforcement is not enabled. Owner settings still need to be applied directly in Brian's phone browser because shared-browser touch input failed.
 - Resume owner setup at BRANCH-PROTECTION.md. Require PRs and exact named GitHub Actions checks on main, require current testing, and disallow admin bypass. Keep human approval requirements, locking, force-pushes and deletion off. These settings have not been applied by the agent.
 - No additional cost, job privilege, app asset, backend rule, account, reward or phone-data change. Private Frantic Frog repository creation and the separate backup/access gaps remain open.
+
+## W010 — Stickyfrog main protection independently verified — 2026-12-07
+
+- Brian's phone screenshot shows Ruleset created and Active after GitHub's owner email-verification step. No verification code was requested, read or saved by the assistant.
+- Independently retrieved saved ruleset 28928619, Stickyfrog main protection. It is active on exactly refs/heads/main with no exclusions. Main metadata now reports protected=true.
+- Verified required pull requests with 0 approving human reviews; deletion and force pushes blocked; up-to-date testing required; exactly Stickyfrog workshop and Stickyfrog Firebase rules accepted from GitHub Actions (integration 15368). bypass_actors is empty and current_user_can_bypass is never.
+- Required-check readiness was already proven on documentation-only PR #9: source/tool run 47804019749 and Firebase run 47804019699 passed; merge 7f65e6ce79f27a6c42478b568262224b2dde8124. RigWatch documentation-only PR #3 likewise passed run 47804035620 and merged as 227b623d4a021ec900d9248466388aa8bfe6cbb1.
+- Captured the actual saved policy in evidence/stickyfrog-main-protection.json. Updated current status and procedures to the observed ruleset setup. New checkpoints must use a separate branch, required tests and a PR; no direct protected-main write, bypass, force push or deletion probe is needed.
+- This documentation/policy checkpoint is the first normal PR after enforcement. Its exact candidate CI and merge result must be captured with that PR before claiming a successful protected merge.
+- Prepared disabled import templates from the saved policy. RigWatch's template substitutes only its own required check, RigWatch workshop. RigWatch still reports protected=false; preparing a template does not enable it. Owner import and activation remain pending.
+- No app assets, production Firebase/Supabase settings, memberships, rewards, account records, paid services or broader credentials changed. Full private data/media/Auth recovery, independent source storage, and Frantic Frog repository/backend setup remain open.
