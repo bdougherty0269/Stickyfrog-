@@ -1,3 +1,15 @@
+# Frog Drop save rejection identified — December 7, 2026
+
+Brian supplied screenshot 1000011135.png after the feedback update. It shows the exact message "Choose a show for an in-person stage reward." above Save private draft and in Reward tracker. He reports no show is available to select. This establishes the new feedback is visible on his device and this save attempt was rejected by stage-reward validation; it is no longer a silent failure.
+
+Repository validation in supabase/functions/frog-drop/core.mjs requires an event when stageOnly is true. The frontend sends stageOnly from the in-person stage reward checkbox as a boolean. Ordinary merchandise/experience/other rewards can be saved without a show when that checkbox is unchecked. The screenshot does not show the checkbox itself or establish the total number of configured shows.
+
+Next: Brian scrolls up and unchecks "In-person stage reward — require a show check-in and my attendance confirmation.", then taps Save private draft once for Evan's ordinary reward. Verify the successful draft card before the separate manually confirmed Issue drop action. If Brian intends a stage reward, create/select the actual show first and keep attendance requirements. Do not issue a reward on Brian's behalf or claim a successful real save/issue until observed or confirmed.
+
+No product code, backend, rules, permissions, account records or rewards changed during this diagnostic step. Preserve manual rewards, private identities, existing working features, the press-kit hold and no additional costs. This supersedes the unknown rejection cause recorded below.
+
+---
+
 # Frog Drop save feedback — live publication verified, December 7, 2026
 
 Recovered after Brian reported another chat reset. The feedback update was already merged through PR #5 as commit `54509dbc0b0568f957984a0b591262cdd6573a0a`; no duplicate product edit or deployment was necessary.
