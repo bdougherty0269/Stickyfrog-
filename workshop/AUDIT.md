@@ -1,6 +1,6 @@
-# Development audit — December 7, 2026
+# Initial development audit baseline — December 7, 2026
 
-Evidence is current inspection unless marked otherwise. Historical progress notes are not evidence of current access.
+This records the starting state before improvements. See CURRENT-STATUS.md and the latest RECOVERY-LOG.md entry for the completed work and remaining blockers. Historical progress notes are not evidence of current access.
 
 | Capability | Stickyfrog | RigWatch | Frantic Frog |
 | --- | --- | --- | --- |

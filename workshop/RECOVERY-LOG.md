@@ -39,3 +39,13 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - npm audit found 1 critical, 11 high and 14 moderate findings in the original development tool dependency tree. Updated development-only Firebase tooling to CLI 15.38.1 / SDK 13.4.0 / rules-unit-testing 6.0.0 after checking official releases. Exact overrides grpc-js 1.14.7 and tar 8.1.4 remove remaining high findings.
 - Fresh dependency audit: 0 critical, 0 high, 14 moderate. Rules regression suite passed again with the final locked dependencies. Remaining moderate advisories and tar-major override applicability are documented; no zero-vulnerability claim. Production browser imports are unchanged.
 - Added credential-free recurring emulator CI with a high/critical dependency gate. New remote Node 22 verification and merge are pending.
+
+## W005 — Foundation completed to current access boundary — 2026-12-07
+
+- PR #7 merged as `c7cf351b4538edf77f3f67688906f221e5fc2a82` after candidate checks `47799244123` and rules regression/dependency checks `47799244130` succeeded on Node 22. Main checks `47799413633` and `47799413790` also succeeded. Pages run `47799411932` succeeded for that exact merge commit.
+- RigWatch checkpoint `97c7ea86b221a2368aaa4f30b771588d5e54fdbe` has successful CI `47799316730` and Pages `47799315075`. Its application bytes remain unchanged.
+- All 62 existing Stickyfrog application checks passed again after installing the final development dependencies. No production rule, function deployment, app asset, user record, reward or membership was changed in this workshop build.
+- Persisted source procedures/templates, audit, project registry, exact Firebase source snapshot, function source/hash inventory, restore receipts and access/cost limitations in GitHub. Recovery logs exist in both repos. Frantic Frog originals remain in their existing saved files, with hashes recorded and a separate offline/demo profile prepared.
+- No paid service, artifact/cache storage, new cloud project, billing change or broader IAM grant was added. Firebase billing and provider restrictions remain unverified (403).
+- Genuine remaining blockers: separate GitHub settings sign-in for enforced branch protection and creating a private Frantic Frog repository; private backend/media/auth and phone-data export/restore with verified no-cost access; a durable independent copy of source backups. Existing source restore drills and recovery refs do not close these data/storage gaps.
+- Do not resume an old app repair from a stale checkpoint. Start next at CURRENT-STATUS.md and the current main heads. The workshop is usable; the open gaps must remain explicit.
