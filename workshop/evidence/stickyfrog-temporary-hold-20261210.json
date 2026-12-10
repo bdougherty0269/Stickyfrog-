@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-10",
+  "scope": {
+    "app": "temporary public hold until further authorization",
+    "merchandise": "Only Joshua-face T-shirt; keep other products available",
+    "otherProjects": "No changes"
+  },
+  "baseline": "e5e34738e9029319544353c3641969e62df0d79a",
+  "merge": "ff09868801af3ac3bed03b45f1faf6a1eacb5f58",
+  "pullRequest": 14,
+  "runs": {
+    "pages": 48641770770,
+    "firestoreHold": 48641774896,
+    "workshop": 48641774988,
+    "firebaseRegression": 48641774974
+  },
+  "firebase": {
+    "previous": "projects/stickyfrog-official/rulesets/bf6c0343-a5b0-4e41-a23c-4f96470bc147",
+    "baselineHash": "e3ad9f8f9f707bed39c16353e2b98e5e1eb8aedfe521745f9b31368c70cb073a",
+    "candidateHash": "c9505b760fbf99317b4bb0f7f19dc2286f2c702d62b3299eca710b26ed15dc6e",
+    "sourceName": "firestore.rules",
+    "active": "projects/stickyfrog-official/rulesets/9f48cf9b-f7b8-4267-afb8-085fc51d1af3",
+    "publicReadStatus": 403,
+    "signup": {
+      "verified": false,
+      "status": 403
+    }
+  },
+  "liveVerification": {
+    "app": "Hold notice rendered in browser; index.html and temporary-hold.js match tested bytes",
+    "owner": "Owner login rendered; emulator verifies existing owner authorization. No live owner credential test.",
+    "functions": [
+      {
+        "function_slug": "booking-requests",
+        "status": 503,
+        "on_hold": true
+      },
+      {
+        "function_slug": "press-kit-requests",
+        "status": 503,
+        "on_hold": true
+      },
+      {
+        "function_slug": "frog-drop",
+        "status": 503,
+        "on_hold": true
+      },
+      {
+        "function_slug": "frog-live",
+        "status": 503,
+        "on_hold": true
+      },
+      {
+        "function_slug": "frogography-auth",
+        "status": 503,
+        "on_hold": true
+      }
+    ],
+    "photoPolicies": "Two additive RESTRICTIVE stickyfrog_temporary_hold policies verified in pg_policies; originals retained",
+    "registrations": "App registration UI closed. Firebase provider setting read returned 403; provider-level registration suspension NOT verified.",
+    "printify": {
+      "publicProductUrl": "https://stickyfrog-official-merch.printify.me/product/35243703",
+      "productName": "Stickyfrog - Joshua Official Lead Singer T-Shirt",
+      "status": "Still publicly listed with Add to cart; NOT hidden",
+      "blocker": "Authenticated Printify session unavailable; Google sign-in not completed",
+      "storeSettingsChanged": false,
+      "ordersChanged": false,
+      "designsDeleted": false
+    }
+  },
+  "restoration": "workshop/STICKYFROG-TEMPORARY-HOLD.md"
+}

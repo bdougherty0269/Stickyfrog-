@@ -22,3 +22,13 @@ Original source and artwork remain at baseline `e5e34738e9029319544353c3641969e6
 4. Restore the previous Firestore ruleset named in `HOLD_FIREBASE_RECEIPT` after comparing the active release. Restore the previous signup flag only if that receipt confirms it changed. Keep all user records.
 5. Remove the hold workflow trigger through the reviewed PR before future baseline work. Do not run historical repair workflows.
 6. Restore only the Josh-face T-shirt visibility if changed during this hold, based on its retained pre-hold settings; keep orders and designs. Do not change any other merchandise.
+
+## Live verification — December 10, 2026
+
+PR #14 merged as `ff09868801af3ac3bed03b45f1faf6a1eacb5f58`. Pages run `48641770770` and Firestore hold run `48641774896` succeeded. Live app bytes match tested source. Browser displays the reorganization notice and retained owner login. Anonymous Firestore requests return 403; all five guarded endpoints return 503/on_hold:true. Exact-rule emulator confirms owner access and record preservation; authenticated live owner acceptance remains untested.
+
+Original ruleset: `projects/stickyfrog-official/rulesets/bf6c0343-a5b0-4e41-a23c-4f96470bc147`. Active hold ruleset: `projects/stickyfrog-official/rulesets/9f48cf9b-f7b8-4267-afb8-085fc51d1af3`. Provider-level signup pause is **incomplete**: current credential received 403 reading Auth configuration; no signup setting change is confirmed. The app registration UI is closed and non-owner database/service access is denied.
+
+Printify remains **incomplete**: Google sign-in was not completed. The Joshua Official Lead Singer T-Shirt, public product `35243703`, still displays Add to cart. No store setting, product visibility, order or design was changed. Only this shirt should be hidden after authorized owner access is available; leave all other merchandise available.
+
+Detailed recovery receipt: `evidence/stickyfrog-temporary-hold-20261210.json`. Do not claim either full provider signup suspension or Joshua-shirt suspension until separately verified.
