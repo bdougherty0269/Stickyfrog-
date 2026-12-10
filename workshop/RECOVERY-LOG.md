@@ -139,3 +139,11 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - Brian clarified: only the T-shirt with Josh’s face needs to change. Leave the rest of the Printify store available. App hold remains authorized.
 - Corrected the public hold notice to describe the app pause without incorrectly announcing a store-wide merchandise pause. No other Workshop project is in scope.
 - Printify is signed out in the available browser; product unpublication is not yet verified. Preserve design, orders and all other merchandise.
+
+## W016 — Live app hold verified; two access boundaries remain — 2026-12-10
+
+- Protected PR #14 merged as ff09868801af3ac3bed03b45f1faf6a1eacb5f58 after both required checks passed. All 66 local application/parser tests and four toolkit tests passed. Remote main checks passed; Pages 48641770770 and Firestore hold 48641774896 succeeded.
+- Live HTML and hold script match the tested files. Browser shows “Stickyfrog is reorganizing, not disbanding” and retained owner email/password login. Public Firestore returns 403; five guarded Supabase endpoints return 503/on_hold:true. Two additive photo/storage policies verified. No records, source, artwork or accounts deleted. No other project modified.
+- Exact-rule emulator verifies retained owner authorization and records; a live authenticated owner sign-in has not been tested. Original and active ruleset names retained in evidence/stickyfrog-temporary-hold-20261210.json for reversible restoration.
+- Provider-level Auth signup pause remains incomplete: configuration read denied 403, no setting change confirmed. Registration UI closed; non-owner app/backend access denied.
+- Printify Google authentication not completed. Joshua shirt public product 35243703 still has Add to cart; NOT suspended. No store/products/orders/designs modified. Latest scope: hide only this shirt; leave other merchandise available. Do not claim the entire request complete.
