@@ -1,3 +1,4 @@
+import {withTemporaryHold} from '../temporary-hold.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'npm:jose@5.10.0';
 import {createHandler} from './core.mjs';
 const project='stickyfrog-official',ownerUid='2V2DxbSincUBocSmgZHndQIHXd82';
@@ -24,4 +25,4 @@ async function verifyIdentity(authorization:string){
  }catch{return null;}
 }
 // Firebase tokens are verified here; Supabase's JWT gateway is not used.
-Deno.serve(createHandler({db,verifyIdentity}));
+Deno.serve(withTemporaryHold(createHandler({db,verifyIdentity}),async (token:string)=>(await verifyIdentity(token))?.owner===true));

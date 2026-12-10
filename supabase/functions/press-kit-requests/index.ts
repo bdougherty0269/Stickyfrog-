@@ -1,3 +1,4 @@
+import {withTemporaryHold} from '../temporary-hold.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'npm:jose@5.10.0';
 import {createHandler} from './core.mjs';
 
@@ -27,4 +28,4 @@ async function verifyIdentity(authorization:string){
  }catch{return null;}
 }
 // Firebase JWTs are verified above; the Supabase JWT gateway is intentionally unused.
-Deno.serve(createHandler({db,verifyIdentity}));
+Deno.serve(withTemporaryHold(createHandler({db,verifyIdentity}),async (token:string)=>(await verifyIdentity(token))?.owner===true));

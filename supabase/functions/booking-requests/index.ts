@@ -1,3 +1,4 @@
+import {withTemporaryHold} from '../temporary-hold.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'npm:jose@5.10.0';
 import {createHandler} from './core.mjs';
 
@@ -28,4 +29,4 @@ async function verifyOwner(authorization:string){
     return response.ok&&(await response.json()).fields?.role?.stringValue==='owner';
   }catch{return false;}
 }
-Deno.serve(createHandler({db,verifyOwner,sign,verifySignature}));
+Deno.serve(withTemporaryHold(createHandler({db,verifyOwner,sign,verifySignature}),verifyOwner));

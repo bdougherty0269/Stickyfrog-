@@ -1,3 +1,4 @@
+import {withTemporaryHold} from '../temporary-hold.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -17,7 +18,7 @@ const headers = {
 const reply = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers });
 
-Deno.serve(async req => {
+const handler = async (req:Request) => {
   if (req.method === 'OPTIONS')
     return new Response(null, { headers });
 
@@ -226,4 +227,14 @@ Deno.serve(async req => {
 
     return reply({ error: 'Upload processing failed' }, 500);
   }
-});
+};
+async function verifyHoldOwner(authorization:string) {
+  try {
+    if(!authorization.startsWith('Bearer '))return false;
+    const {payload}=await jwtVerify(authorization.slice(7),keys,{issuer:'https://securetoken.google.com/'+project,audience:project,algorithms:['RS256'],requiredClaims:['exp','iat','sub']});
+    if(payload.sub!=='2V2DxbSincUBocSmgZHndQIHXd82')return false;
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents/members/'+payload.sub,{headers:{Authorization:authorization},signal:AbortSignal.timeout(10000)});
+    return r.ok&&(await r.json()).fields?.role?.stringValue==='owner';
+  }catch{return false;}
+}
+Deno.serve(withTemporaryHold(handler,verifyHoldOwner));

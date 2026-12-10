@@ -125,3 +125,11 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - Source-only inspection found RigWatch browser-state/fuel/parking persistence and a Frantic Frog motion-project JSON save/open path. No app-wide phone export, project round-trip or full device recovery is claimed. Joint Lab export/reimport remains unverified.
 - Real private backup work is blocked on an existing private durable destination, owner-controlled data-export access and verified no-cost usage. Current Firebase tested database/Auth user permissions are not granted and billing visibility is unavailable. No private records, credentials or data exports were requested or read for this checkpoint.
 - Only public documentation changes. Existing app assets, production settings/data, rules, permissions, browser state and billing remain unchanged. This checkpoint must pass both required Stickyfrog jobs and merge through a normal protected PR; capture its exact result in that PR.
+
+## W014 — Stickyfrog temporary public hold authorized — 2026-12-10
+
+- Brian authorized suspension of Stickyfrog fan-app public access, registrations and Printify purchases until further notice, preserving owner access and all records/source/designs. Stickyfrog is reorganizing, not disbanding. Other projects are out of scope.
+- Main baseline e5e34738e9029319544353c3641969e62df0d79a. Task branch and protected PR; no bypass or direct main update.
+- Reversible app gate, owner-only guards on five Supabase functions and two additive photo/storage policies. No existing policy or data removed. Original cores match retrieved live source apart from trailing whitespace. Versions booking/press/live/drop 2; Frogography 4. Live anonymous POST checks returned 503/on_hold:true for all five.
+- 66 application/parser/hold checks, four Workshop safety checks and exact hold-rule emulator tests passed. Remote CI, Pages, Firestore, provider-level signup and live authenticated owner acceptance require separate verification after merge.
+- Printify requires separate Google sign-in; no store change or purchase suspension claimed. Restore procedure: STICKYFROG-TEMPORARY-HOLD.md. No new cost, credential, wider IAM grant or other-project change.
