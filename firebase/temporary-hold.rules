@@ -1,0 +1,298 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid ==
+        "2V2DxbSincUBocSmgZHndQIHXd82";
+    }
+
+    function membership() {
+      return get(/databases/$(database)/documents/members/$(request.auth.uid)).data;
+    }
+
+    function canEnterPit() {
+      return isOwner() || (
+        request.auth != null
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && membership().role in ['vip', 'band']
+      );
+    }
+
+    function validPitIdentity(d) {
+      return (isOwner()
+        && d.role == 'owner'
+        && d.name == 'Stickyfrog')
+        || (!isOwner()
+        && d.role == membership().role
+        && d.name == membership().get('displayName', '')
+        && d.name.size() > 0);
+    }
+
+    function validStyle(d) {
+      return d.get('font', 'Impact') in [
+        'Impact', 'cursive', 'monospace',
+        'serif', 'sans-serif'
+      ]
+      && d.get('fontColor', '#a4ff39') in [
+        '#a4ff39', '#ff3939', '#ffffff',
+        '#00cfff', '#ffdc00', '#ff48d1',
+        '#b28aff', '#ff941f'
+      ]
+      && d.get('backgroundColor', '#282828') in [
+        '#282828', '#000000', '#702e23',
+        '#17451c', '#152e59', '#52224d',
+        '#e8e8e8'
+      ];
+    }
+
+    match /members/{userId} {
+      allow get: if isOwner() && (isOwner() || (
+        request.auth != null
+        && request.auth.uid == userId
+      ));
+      allow list, write: if isOwner() && (isOwner());
+    }
+
+    match /bathroomWall/{postId} {
+      allow read: if isOwner() && (true);
+
+      allow create: if isOwner() && (request.auth != null
+        && request.resource.data.keys().hasAll([
+          'uid', 'message', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'message', 'createdAt',
+          'font', 'fontColor', 'backgroundColor'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && validStyle(request.resource.data));
+
+      allow update: if isOwner() && (false);
+      allow delete: if isOwner() && (isOwner());
+    }
+
+    match /frogPit/{postId} {
+      allow read: if isOwner() && (canEnterPit());
+
+      allow create: if isOwner() && (canEnterPit()
+        && request.resource.data.keys().hasAll([
+          'uid', 'role', 'name',
+          'message', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'role', 'name',
+          'message', 'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && validPitIdentity(request.resource.data));
+
+      allow update: if isOwner() && (false);
+      allow delete: if isOwner() && (isOwner());
+    }
+
+    match /frogWatchConsent/{uid} {
+
+      function self() {
+        return request.auth != null
+          && request.auth.uid == uid;
+      }
+
+      allow get: if isOwner() && (self());
+      allow list, delete: if isOwner() && (false);
+
+      allow create, update: if isOwner() && (self()
+        && request.resource.data.keys().hasOnly([
+          'enabled', 'changedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'enabled', 'changedAt'
+        ])
+        && request.resource.data.enabled is bool
+        && request.resource.data.changedAt == request.time
+        && (
+          request.resource.data.enabled == true
+          || !existsAfter(/databases/$(database)/documents/frogWatchFans/$(uid))
+        ));
+    }
+
+    match /frogWatchFans/{uid} {
+
+      function self() {
+        return request.auth != null
+          && request.auth.uid == uid;
+      }
+
+      function eligible() {
+        return self()
+          && getAfter(/databases/$(database)/documents/frogWatchConsent/$(uid)).data.enabled == true
+          && get(/databases/$(database)/documents/members/$(uid)).data.role in [
+            'free', 'vip', 'band', 'owner'
+          ];
+      }
+
+      function sections() {
+        return [
+          'home', 'shows', 'music', 'band',
+          'bare', 'wall', 'frogography',
+          'hole', 'news', 'membership', 'shop'
+        ];
+      }
+
+      function validCounter(p, k) {
+        return p.get(k, 0) is int
+          && p.get(k, 0) >= 0;
+      }
+
+      function validCounters(p) {
+        return p is map
+          && p.keys().hasOnly(sections())
+          && validCounter(p, 'home')
+          && validCounter(p, 'shows')
+          && validCounter(p, 'music')
+          && validCounter(p, 'band')
+          && validCounter(p, 'bare')
+          && validCounter(p, 'wall')
+          && validCounter(p, 'frogography')
+          && validCounter(p, 'hole')
+          && validCounter(p, 'news')
+          && validCounter(p, 'membership')
+          && validCounter(p, 'shop');
+      }
+
+      function validPageChange(old, next, section) {
+        return next == old || (
+          next.diff(old).affectedKeys().hasOnly([section])
+          && next.get(section, 0)
+            == old.get(section, 0) + 1
+        );
+      }
+
+      function valid() {
+        let d = request.resource.data;
+
+        return d.keys().hasOnly([
+          'displayName', 'lastSeen',
+          'section', 'visits', 'pageViews'
+        ])
+        && d.keys().hasAll([
+          'displayName', 'lastSeen',
+          'section', 'visits'
+        ])
+        && d.displayName is string
+        && d.displayName.size() <= 80
+        && d.lastSeen == request.time
+        && d.section in sections()
+        && d.visits is int
+        && d.visits >= 1
+        && validCounters(d.get('pageViews', {}));
+      }
+
+      allow get: if isOwner() && (self() || isOwner());
+      allow list: if isOwner() && (isOwner());
+
+      allow create: if isOwner() && (eligible()
+        && valid()
+        && request.resource.data.visits == 1
+        && validPageChange(
+          {},
+          request.resource.data.get('pageViews', {}),
+          request.resource.data.section
+        ));
+
+      allow update: if isOwner() && (eligible()
+        && valid()
+        && request.resource.data.visits
+          >= resource.data.visits
+        && request.resource.data.visits
+          <= resource.data.visits + 1
+        && validPageChange(
+          resource.data.get('pageViews', {}),
+          request.resource.data.get('pageViews', {}),
+          request.resource.data.section
+        ));
+
+      allow delete: if isOwner() && (self() || isOwner());
+    }
+
+// Insert inside match /databases/{database}/documents.
+// Replace existing suggestions match; preserve all unrelated rules.
+match /suggestions/{suggestionId} {
+  function cooldownPath() {
+    return /databases/$(database)/documents/suggestionCooldowns/$(request.auth.uid);
+  }
+  allow read, delete: if isOwner() && (isOwner());
+  allow update: if isOwner() && (isOwner()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+    && request.resource.data.status in ['new','reviewed','saved']);
+  allow create: if isOwner() && (request.auth != null
+    && request.resource.data.keys().hasAll(['uid','category','message','createdAt','status'])
+    && request.resource.data.keys().hasOnly(['uid','category','message','createdAt','status'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.category in ['App features','Music and song requests','Shows and events','Merchandise','VIP and rewards','Report a problem','Other']
+    && request.resource.data.message is string
+    && request.resource.data.message.size() > 0
+    && request.resource.data.message.size() <= 1000
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.status == 'new'
+    && getAfter(cooldownPath()).data.lastSubmittedAt == request.time
+    && getAfter(cooldownPath()).data.suggestionId == suggestionId
+    && (!exists(cooldownPath()) ||
+      get(cooldownPath()).data.lastSubmittedAt + duration.value(60,'s') <= request.time));
+}
+match /suggestionCooldowns/{uid} {
+  function validCooldown() {
+    let d = request.resource.data;
+    let p = /databases/$(database)/documents/suggestions/$(d.suggestionId);
+    return request.auth != null && request.auth.uid == uid
+      && d.keys().hasAll(['lastSubmittedAt','suggestionId'])
+      && d.keys().hasOnly(['lastSubmittedAt','suggestionId'])
+      && d.lastSubmittedAt == request.time
+      && d.suggestionId is string
+      && d.suggestionId.matches('^[A-Za-z0-9]{20}$')
+      && !exists(p)
+      && getAfter(p).data.uid == uid
+      && getAfter(p).data.createdAt == request.time;
+  }
+  allow get: if isOwner() && (request.auth != null && request.auth.uid == uid);
+  allow list, delete: if isOwner() && (false);
+  allow create: if isOwner() && (validCooldown());
+  allow update: if isOwner() && (validCooldown()
+    && resource.data.lastSubmittedAt + duration.value(60,'s') <= request.time);
+}
+
+    match /{document=**} {
+      allow read, write: if isOwner() && (false);
+    }
+    // Private account identity directory. Access roles remain in /members.
+    match /fanAccounts/{uid} {
+      allow get: if isOwner() && (request.auth != null && (request.auth.uid == uid || isOwner()));
+      allow list: if isOwner() && (isOwner());
+      allow create, update: if isOwner() && (request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['email', 'emailVerified', 'displayName', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['email', 'emailVerified', 'displayName', 'updatedAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified is bool
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.updatedAt == request.time);
+      allow delete: if isOwner() && (false);
+    }
+
+  }
+}
