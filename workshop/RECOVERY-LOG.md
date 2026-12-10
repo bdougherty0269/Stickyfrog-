@@ -133,3 +133,9 @@ Append milestones; do not erase failed checks or upgrade reported results into i
 - Reversible app gate, owner-only guards on five Supabase functions and two additive photo/storage policies. No existing policy or data removed. Original cores match retrieved live source apart from trailing whitespace. Versions booking/press/live/drop 2; Frogography 4. Live anonymous POST checks returned 503/on_hold:true for all five.
 - 66 application/parser/hold checks, four Workshop safety checks and exact hold-rule emulator tests passed. Remote CI, Pages, Firestore, provider-level signup and live authenticated owner acceptance require separate verification after merge.
 - Printify requires separate Google sign-in; no store change or purchase suspension claimed. Restore procedure: STICKYFROG-TEMPORARY-HOLD.md. No new cost, credential, wider IAM grant or other-project change.
+
+## W015 — Merchandise scope clarified — 2026-12-10
+
+- Brian clarified: only the T-shirt with Josh’s face needs to change. Leave the rest of the Printify store available. App hold remains authorized.
+- Corrected the public hold notice to describe the app pause without incorrectly announcing a store-wide merchandise pause. No other Workshop project is in scope.
+- Printify is signed out in the available browser; product unpublication is not yet verified. Preserve design, orders and all other merchandise.
